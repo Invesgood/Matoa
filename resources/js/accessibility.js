@@ -46,6 +46,12 @@ function applyVisualSettings() {
         button.setAttribute('aria-pressed', String(Boolean(settings[button.dataset.a11yToggle])));
     });
 
+    const fontValue = document.querySelector('[data-a11y-font-value]');
+
+    if (fontValue) {
+        fontValue.textContent = `${Math.round(settings.fontScale * 100)}%`;
+    }
+
     const rate = document.querySelector('[data-a11y-rate]');
 
     if (rate) {
@@ -71,7 +77,7 @@ function toggleSetting(name) {
     announce(message);
 
     if (name === 'voiceMode' && settings.voiceMode) {
-        speak(`${message} Jawaban CARIS AI dan pesan penting akan dibacakan otomatis. Ucapkan bantuan setelah menekan tombol perintah suara untuk daftar perintah.`);
+        speak(`${message} Jawaban Matoa dan pesan penting akan dibacakan otomatis. Ucapkan bantuan setelah menekan tombol perintah suara untuk daftar perintah.`);
     }
 }
 
@@ -281,7 +287,7 @@ function handleCommand(heard) {
     }
 
     // Let the current page handle its own commands (for example the chat page).
-    const handled = !document.dispatchEvent(new CustomEvent('caris:voice-command', { detail: heard, cancelable: true }));
+    const handled = !document.dispatchEvent(new CustomEvent('matoa:voice-command', { detail: heard, cancelable: true }));
 
     if (!handled) {
         speak(`Maaf, perintah "${heard}" tidak dikenali. Ucapkan bantuan untuk daftar perintah.`);

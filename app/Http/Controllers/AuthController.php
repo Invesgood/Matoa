@@ -56,7 +56,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('status', 'Akun berhasil dibuat. Selamat datang di CARIS AI!');
+        return redirect()->route('dashboard')->with('status', 'Akun berhasil dibuat. Selamat datang di Matoa!');
     }
 
     public function logout(Request $request): RedirectResponse

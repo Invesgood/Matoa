@@ -2,7 +2,7 @@
  * Thin wrapper around the Web Speech API (text-to-speech and speech recognition) in Indonesian.
  */
 const LANG = 'id-ID';
-const SETTINGS_KEY = 'caris-a11y';
+const SETTINGS_KEY = 'matoa-a11y';
 
 export const settings = loadSettings();
 

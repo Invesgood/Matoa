@@ -1,6 +1,6 @@
-# CARIS AI
+# Matoa
 
-Website berbasis AI pendukung layanan Bimbingan dan Konseling (BK) bidang karier. CARIS AI membantu siswa mengenal minat dan menjelajahi jurusan, tetapi bukan penentu jurusan. Hasil eksplorasi siswa dibahas bersama guru BK sebagai dasar tindak lanjut.
+Website berbasis AI pendukung layanan Bimbingan dan Konseling (BK) bidang karier. Matoa membantu siswa mengenal minat dan menjelajahi jurusan, tetapi bukan penentu jurusan. Hasil eksplorasi siswa dibahas bersama guru BK sebagai dasar tindak lanjut.
 
 ## Fitur
 
@@ -16,13 +16,17 @@ Website berbasis AI pendukung layanan Bimbingan dan Konseling (BK) bidang karier
 
 - PHP 8.3 atau lebih baru dan Composer ([php.new](https://php.new) memasang keduanya sekaligus)
 - Node.js 20 atau lebih baru dan npm
+- MySQL atau MariaDB (misalnya dari Laragon atau Docker), dengan phpMyAdmin untuk melihat datanya
 - Google Chrome atau Microsoft Edge untuk fitur suara
 
 ## Instalasi
 
+1. Nyalakan MySQL. Di Laragon cukup tekan **Start All**.
+2. Jalankan:
+
 ```bash
-git clone <url-repo> caris-ai
-cd caris-ai
+git clone <url-repo> matoa
+cd matoa
 composer run setup
 ```
 
@@ -30,11 +34,28 @@ Perintah `composer run setup` otomatis:
 
 - memasang dependensi PHP dan JavaScript,
 - membuat file `.env` dan kunci aplikasi,
-- membuat database SQLite beserta tabelnya,
+- membuat database MySQL `matoa` beserta tabelnya,
 - mengisi data jurusan contoh dan akun demo,
 - membangun file CSS dan JS.
 
-> Perhatian: menjalankan `composer run setup` lagi akan **mengosongkan database** dan mengisinya ulang dengan data demo.
+Perintah ini aman dijalankan ulang: data yang sudah ada tidak dihapus.
+
+### Database
+
+Pengaturan bawaan di `.env` mengikuti Laragon, jadi tidak perlu diubah:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=matoa
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Lihat datanya di phpMyAdmin (Laragon: klik **Database**, atau buka http://localhost/phpmyadmin), lalu pilih database `matoa`.
+
+Jika MySQL-mu memakai password (misalnya MySQL/MariaDB di Docker), isi `DB_PASSWORD` di `.env`, lalu jalankan `php artisan migrate --seed`.
 
 ### Aktifkan AI
 
@@ -60,8 +81,8 @@ Saat mengembangkan tampilan, gunakan `composer run dev` agar perubahan CSS/JS la
 
 | Peran | Email | Kata sandi |
 | --- | --- | --- |
-| Siswa | `siswa@caris.test` | `password` |
-| Guru BK | `gurubk@caris.test` | `password` |
+| Siswa | `siswa@matoa.test` | `password` |
+| Guru BK | `gurubk@matoa.test` | `password` |
 
 Siswa baru bisa mendaftar sendiri di halaman Daftar. Akun guru BK dibuat oleh sekolah (lihat `database/seeders/DatabaseSeeder.php`).
 

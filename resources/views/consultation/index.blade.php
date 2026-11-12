@@ -1,92 +1,112 @@
+@php
+    $suggestions = [
+        'Jurusan apa saja yang sesuai dengan hasil asesmen minatku?',
+        'Apa saja yang dipelajari di jurusan Teknik Informatika?',
+        'Aku suka menggambar tapi juga suka biologi, apa pilihan yang bisa kupertimbangkan?',
+        'Bagaimana cara mencari informasi jalur masuk kuliah yang resmi?',
+    ];
+@endphp
+
 <x-layouts.app title="Konsultasi AI">
-    <x-page-header title="Konsultasi karier dengan CARIS AI"
-        description="Ketik atau ucapkan pertanyaanmu seputar jurusan dan karier. CARIS AI memberi gambaran dan alternatif, bukan keputusan. Untuk hal pribadi atau keputusan penting, hubungi guru BK."
+    <x-page-header eyebrow="Konsultasi AI" title="Ngobrol soal karier dengan Matoa"
+        description="Ketik atau ucapkan pertanyaanmu. Matoa memberi gambaran dan alternatif, bukan keputusan. Untuk hal pribadi atau keputusan penting, hubungi guru BK."
         readTarget="#percakapan">
         @if ($messages->isNotEmpty())
             <form method="POST" action="{{ route('consultation.destroy') }}" onsubmit="return confirm('Hapus seluruh riwayat percakapan?')">
                 @csrf
                 @method('DELETE')
-                <x-button variant="danger">Hapus riwayat</x-button>
+                <x-button variant="danger" icon="trash">Hapus riwayat</x-button>
             </form>
         @endif
     </x-page-header>
 
-    <div class="grid gap-6 lg:grid-cols-[3fr_1fr]">
-        <div>
-            <section id="percakapan" aria-label="Percakapan dengan CARIS AI" role="log" aria-live="polite" aria-relevant="additions"
-                data-chat-log class="flex max-h-[60vh] min-h-64 flex-col gap-4 overflow-y-auto rounded-xl border border-line bg-page p-4" tabindex="0">
+    <div class="grid gap-6 xl:grid-cols-[1fr_18rem]">
+        <div class="flex min-h-[70vh] flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-sm">
+            <div class="flex items-center gap-3 border-b border-line px-5 py-4" data-no-read>
+                <span class="grid size-11 place-items-center rounded-full bg-brand text-brand-ink" aria-hidden="true"><x-icon name="sparkles" /></span>
+                <div>
+                    <p class="font-bold">Matoa</p>
+                    <p class="text-sm text-muted">Asisten informasi karier · jawaban bisa dibacakan</p>
+                </div>
+            </div>
+
+            <section id="percakapan" aria-label="Percakapan dengan Matoa" role="log" aria-live="polite" aria-relevant="additions"
+                data-chat-log tabindex="0" class="flex flex-1 flex-col gap-5 overflow-y-auto bg-page/60 p-5 sm:max-h-[60vh]">
                 @forelse ($messages as $message)
-                    <article data-role="{{ $message->role }}" @class([
-                        'max-w-[85%] rounded-xl px-4 py-3',
-                        'ml-auto bg-brand text-brand-ink' => $message->role === 'user',
-                        'bg-card border border-line' => $message->role === 'assistant',
-                    ])>
-                        <h2 class="mb-1 text-sm font-semibold">{{ $message->role === 'user' ? 'Kamu' : 'CARIS AI' }}</h2>
-                        <div data-message-body class="prose-caris">
-                            @if ($message->role === 'assistant')
-                                {!! Str::markdown($message->content, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
-                            @else
-                                {{ $message->content }}
-                            @endif
-                        </div>
-                        @if ($message->role === 'assistant')
-                            <div data-message-actions class="mt-2 flex gap-2 text-sm" data-no-read>
-                                <button type="button" data-speak data-requires-speech class="rounded-md border border-line px-2 py-1 hover:border-brand">Dengarkan jawaban</button>
-                                <button type="button" data-stop data-requires-speech class="rounded-md border border-line px-2 py-1 hover:border-brand">Berhenti</button>
-                            </div>
-                        @endif
-                    </article>
+                    @include('consultation._message', ['message' => $message])
                 @empty
-                    <p data-chat-empty class="m-auto max-w-md text-center text-muted">Belum ada percakapan. Coba salah satu contoh pertanyaan, atau tekan tombol Bicara untuk bertanya dengan suara.</p>
+                    <div data-chat-empty class="m-auto max-w-lg py-8 text-center">
+                        <span class="mx-auto grid size-16 place-items-center rounded-2xl bg-brand-soft text-brand"><x-icon name="chat-dots" class="size-8" /></span>
+                        <p class="mt-4 text-lg font-bold">Mulai percakapan pertamamu</p>
+                        <p class="mt-1 text-muted">Pilih contoh pertanyaan di bawah, ketik sendiri, atau tekan tombol mikrofon untuk bertanya dengan suara.</p>
+                        <ul class="mt-5 flex flex-col gap-2 text-left" data-no-read>
+                            @foreach ($suggestions as $suggestion)
+                                <li><button type="button" data-chat-suggestion class="w-full rounded-xl border border-line bg-card px-4 py-3 font-medium hover:border-brand hover:text-brand">{{ $suggestion }}</button></li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endforelse
             </section>
 
-            <p data-chat-status role="status" class="mt-3 min-h-6 text-muted"></p>
-            <p data-chat-error role="alert" class="mt-1 font-medium text-danger" hidden></p>
+            <div data-chat-typing hidden class="flex items-center gap-3 border-t border-line px-5 py-3 text-muted" data-no-read>
+                <span class="flex gap-1" aria-hidden="true">
+                    <span class="typing-dot size-2 rounded-full bg-brand"></span>
+                    <span class="typing-dot size-2 rounded-full bg-brand"></span>
+                    <span class="typing-dot size-2 rounded-full bg-brand"></span>
+                </span>
+                Matoa sedang menyiapkan jawaban...
+            </div>
 
-            <form method="POST" action="{{ route('consultation.store') }}" data-chat-form class="mt-3 rounded-xl border border-line bg-card p-4" data-no-read>
+            <form method="POST" action="{{ route('consultation.store') }}" data-chat-form data-user-initial="{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}" class="border-t border-line bg-card p-4" data-no-read>
                 @csrf
-                <label for="chat-message" class="font-medium">Pertanyaanmu</label>
-                <p id="chat-hint" class="text-sm text-muted">Tekan Enter untuk mengirim, Shift + Enter untuk baris baru.</p>
-                <textarea id="chat-message" name="message" rows="3" maxlength="2000" aria-describedby="chat-hint"
-                    class="mt-2 block w-full rounded-md border border-line bg-card px-3 py-2" placeholder="Contoh: Apa bedanya jurusan Psikologi dan Bimbingan Konseling?"></textarea>
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <x-button data-chat-send>Kirim</x-button>
-                    <x-button type="button" variant="secondary" data-chat-mic data-requires-listen aria-pressed="false">Bicara</x-button>
+                <p data-chat-error role="alert" class="mb-3 flex items-center gap-2 rounded-xl bg-danger-soft px-4 py-2 font-semibold text-danger" hidden></p>
+                <label for="chat-message" class="sr-only">Pertanyaanmu</label>
+                <div class="flex items-end gap-2 rounded-2xl border-2 border-line bg-card p-2 transition-colors focus-within:border-brand">
+                    <textarea id="chat-message" name="message" rows="2" maxlength="2000" aria-describedby="chat-hint"
+                        class="max-h-48 min-h-12 flex-1 resize-none bg-transparent px-2 py-2 focus:outline-none" placeholder="Tulis pertanyaanmu di sini..."></textarea>
+                    <button type="button" data-chat-mic data-requires-listen aria-pressed="false"
+                        class="grid size-12 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent transition-colors hover:bg-accent hover:text-white aria-pressed:bg-accent aria-pressed:text-white">
+                        <x-icon name="mic" class="size-6" /><span class="sr-only">Bicara</span>
+                    </button>
+                    <button type="submit" data-chat-send class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand text-brand-ink transition-colors hover:bg-brand-strong disabled:opacity-60">
+                        <x-icon name="send" class="size-5" /><span class="sr-only">Kirim</span>
+                    </button>
+                </div>
+                <div class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-muted">
+                    <p id="chat-hint">Enter untuk mengirim · Shift + Enter untuk baris baru · tombol mikrofon untuk bicara</p>
+                    <p data-chat-status role="status" class="font-semibold text-brand"></p>
                 </div>
             </form>
         </div>
 
-        <aside aria-labelledby="contoh-heading" class="space-y-4" data-no-read>
-            <x-card>
-                <h2 id="contoh-heading" class="font-semibold">Contoh pertanyaan</h2>
-                <ul class="mt-3 space-y-2">
-                    @foreach ([
-                        'Jurusan apa saja yang sesuai dengan hasil asesmen minatku?',
-                        'Apa saja yang dipelajari di jurusan Teknik Informatika?',
-                        'Aku suka menggambar tapi juga suka biologi, apa pilihan yang bisa kupertimbangkan?',
-                        'Bagaimana cara mencari informasi jalur masuk kuliah yang resmi?',
-                    ] as $suggestion)
-                        <li><button type="button" data-chat-suggestion class="w-full rounded-md border border-line px-3 py-2 text-left hover:border-brand">{{ $suggestion }}</button></li>
-                    @endforeach
-                </ul>
-            </x-card>
-            <x-card>
-                <h2 class="font-semibold">Butuh bicara langsung?</h2>
-                <p class="mt-1 text-muted">Guru BK siap membantu, terutama untuk keputusan penting atau hal pribadi.</p>
-                <x-button class="mt-3" variant="secondary" :href="route('referrals.create', ['sumber' => 'konsultasi', 'topik' => 'Tindak lanjut konsultasi AI'])">Ajukan rujukan ke guru BK</x-button>
-            </x-card>
+        <aside aria-labelledby="bantuan-heading" class="space-y-5" data-no-read>
+            @if ($messages->isNotEmpty())
+                <x-card padding="p-5">
+                    <h2 id="bantuan-heading" class="font-bold">Contoh pertanyaan</h2>
+                    <ul class="mt-3 space-y-2">
+                        @foreach ($suggestions as $suggestion)
+                            <li><button type="button" data-chat-suggestion class="w-full rounded-xl border border-line px-3 py-2 text-left text-sm font-medium hover:border-brand hover:text-brand">{{ $suggestion }}</button></li>
+                        @endforeach
+                    </ul>
+                </x-card>
+            @else
+                <h2 id="bantuan-heading" class="sr-only">Bantuan</h2>
+            @endif
+            <div class="rounded-2xl bg-brand-strong p-5 text-white">
+                <x-icon name="users" class="size-7" />
+                <p class="mt-3 font-bold">Butuh bicara langsung?</p>
+                <p class="mt-1 text-sm text-white/85">Guru BK siap membantu, terutama untuk keputusan penting atau hal pribadi.</p>
+                <a href="{{ route('referrals.create', ['sumber' => 'konsultasi', 'topik' => 'Tindak lanjut konsultasi AI']) }}"
+                    class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 font-bold text-brand-strong hover:bg-brand-soft">Ajukan rujukan <x-icon name="arrow-right" class="size-4" /></a>
+            </div>
+            <div class="rounded-2xl border border-line bg-card p-5 text-sm">
+                <p class="flex items-center gap-2 font-bold"><x-icon name="keyboard" class="text-brand" /> Perintah suara</p>
+                <p class="mt-2 text-muted">Tekan Alt+Shift+V lalu ucapkan "tanya ..." diikuti pertanyaanmu, atau "ulangi jawaban terakhir".</p>
+            </div>
         </aside>
     </div>
 
     <template id="chat-message-template">
-        <article class="max-w-[85%] rounded-xl px-4 py-3">
-            <h2 class="mb-1 text-sm font-semibold" data-message-author></h2>
-            <div data-message-body class="prose-caris"></div>
-            <div data-message-actions class="mt-2 flex gap-2 text-sm" data-no-read>
-                <button type="button" data-speak class="rounded-md border border-line px-2 py-1 hover:border-brand">Dengarkan jawaban</button>
-                <button type="button" data-stop class="rounded-md border border-line px-2 py-1 hover:border-brand">Berhenti</button>
-            </div>
-        </article>
+        @include('consultation._message', ['message' => null])
     </template>
 </x-layouts.app>

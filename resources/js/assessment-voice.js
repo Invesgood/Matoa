@@ -175,16 +175,21 @@ export function initAssessmentVoice() {
 
     // Progress counter for sighted and screen reader users alike.
     const progress = document.querySelector('[data-assessment-progress]');
+    const progressBar = document.querySelector('[data-assessment-progress-bar]');
     const total = form.querySelectorAll('fieldset[data-question]').length;
     const updateProgress = () => {
         const answered = form.querySelectorAll('fieldset[data-question] input:checked').length;
         progress.textContent = `${answered} dari ${total} pernyataan terjawab`;
+
+        if (progressBar) {
+            progressBar.style.width = `${(answered / total) * 100}%`;
+        }
     };
 
     form.addEventListener('change', updateProgress);
     updateProgress();
 
-    document.addEventListener('caris:voice-command', (event) => {
+    document.addEventListener('matoa:voice-command', (event) => {
         if (event.detail.includes('kirim') || event.detail.includes('lihat hasil') || event.detail.includes('selesai')) {
             event.preventDefault();
             form.requestSubmit();

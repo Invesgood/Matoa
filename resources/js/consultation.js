@@ -28,13 +28,32 @@ export function initConsultation() {
         errorBox.hidden = text === '';
     };
 
+    const typing = document.querySelector('[data-chat-typing]');
+    const userInitial = form.dataset.userInitial ?? 'K';
+
+    /**
+     * Render a chat bubble from the server-rendered template (an assistant bubble by default).
+     */
     const appendMessage = (role, { text, html }) => {
         const node = template.content.firstElementChild.cloneNode(true);
         const body = node.querySelector('[data-message-body]');
 
         node.dataset.role = role;
-        node.querySelector('[data-message-author]').textContent = role === 'user' ? 'Kamu' : 'CARIS AI';
-        node.classList.add(...(role === 'user' ? ['ml-auto', 'bg-brand', 'text-brand-ink'] : ['bg-card', 'border', 'border-line']));
+
+        if (role === 'user') {
+            const avatar = node.querySelector('[data-message-avatar]');
+            const bubble = node.querySelector('[data-message-bubble]');
+
+            node.classList.add('flex-row-reverse');
+            avatar.className = 'grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent';
+            avatar.textContent = userInitial;
+            bubble.classList.remove('rounded-tl-md', 'border', 'border-line', 'bg-card');
+            bubble.classList.add('rounded-tr-md', 'bg-brand', 'text-brand-ink');
+            node.querySelector('[data-message-author]').textContent = 'Kamu';
+            node.querySelector('[data-message-actions]').remove();
+        } else {
+            node.querySelector('[data-speak]').dataset.text = text;
+        }
 
         if (html) {
             body.innerHTML = html;
@@ -42,17 +61,17 @@ export function initConsultation() {
             body.textContent = text;
         }
 
-        if (role !== 'assistant') {
-            node.querySelector('[data-message-actions]').remove();
-        } else {
-            node.querySelector('[data-message-actions] [data-speak]').dataset.text = text;
-        }
-
         document.querySelector('[data-chat-empty]')?.remove();
         log.append(node);
-        node.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' });
 
         return node;
+    };
+
+    const setTyping = (isTyping) => {
+        if (typing) {
+            typing.hidden = !isTyping;
+        }
     };
 
     const send = async (message) => {
@@ -70,7 +89,8 @@ export function initConsultation() {
         input.value = '';
         sendButton.disabled = true;
         form.setAttribute('aria-busy', 'true');
-        setStatus('CARIS AI sedang menyiapkan jawaban...');
+        setStatus('Matoa sedang menyiapkan jawaban...');
+        setTyping(true);
 
         try {
             const response = await fetch(form.action, {
@@ -93,7 +113,7 @@ export function initConsultation() {
             setStatus('Jawaban diterima.');
 
             if (settings.voiceMode) {
-                speak(`CARIS AI menjawab. ${data.answer}`);
+                speak(`Matoa menjawab. ${data.answer}`);
             }
         } catch (error) {
             setStatus('');
@@ -101,6 +121,7 @@ export function initConsultation() {
             speakIfVoiceMode(error.message);
             input.value = text;
         } finally {
+            setTyping(false);
             sendButton.disabled = false;
             form.removeAttribute('aria-busy');
             input.focus();
@@ -181,7 +202,7 @@ export function initConsultation() {
     });
 
     // Voice command "tanya ..." / "kirim ..." from the global command button asks the AI directly.
-    document.addEventListener('caris:voice-command', (event) => {
+    document.addEventListener('matoa:voice-command', (event) => {
         const match = event.detail.match(/^(tanya|kirim|pertanyaan)\s+(.+)/);
 
         if (match) {

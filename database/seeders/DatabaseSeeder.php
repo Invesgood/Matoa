@@ -11,20 +11,19 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Seed the application's database. Safe to run more than once.
      */
     public function run(): void
     {
-        User::factory()->counselor()->create([
-            'name' => 'Ibu Guru BK',
-            'email' => 'gurubk@caris.test',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'gurubk@matoa.test'],
+            User::factory()->counselor()->raw(['name' => 'Ibu Guru BK', 'email' => 'gurubk@matoa.test']),
+        );
 
-        User::factory()->create([
-            'name' => 'Siswa Demo',
-            'email' => 'siswa@caris.test',
-            'class_name' => 'XII IPA 1',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'siswa@matoa.test'],
+            User::factory()->raw(['name' => 'Siswa Demo', 'email' => 'siswa@matoa.test', 'class_name' => 'XII IPA 1']),
+        );
 
         $this->call(CareerSeeder::class);
     }

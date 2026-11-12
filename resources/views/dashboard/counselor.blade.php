@@ -1,33 +1,46 @@
 <x-layouts.app title="Dasbor Guru BK">
-    <x-page-header :title="'Selamat datang, '.auth()->user()->name"
-        description="Pantau rujukan siswa dan siapkan layanan karier dengan bantuan CARIS AI." />
+    <x-page-header eyebrow="Dasbor guru BK" :title="'Selamat datang, '.auth()->user()->name"
+        description="Pantau rujukan siswa dan siapkan layanan karier dengan bantuan Matoa." />
 
-    <div class="grid gap-6 sm:grid-cols-2">
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         <x-card>
-            <h2 class="text-lg font-semibold">Rujukan menunggu</h2>
-            <p class="mt-2 text-4xl font-semibold">{{ $pendingCount }}</p>
-            <a href="{{ route('referrals.index', ['status' => 'menunggu']) }}" class="mt-3 inline-block font-medium text-brand underline">Tanggapi rujukan</a>
+            <div class="flex items-center gap-3">
+                <span class="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent"><x-icon name="users" class="size-6" /></span>
+                <h2 class="font-bold">Rujukan menunggu</h2>
+            </div>
+            <p class="mt-4 text-5xl font-extrabold">{{ $pendingCount }}</p>
+            <x-button :href="route('referrals.index', ['status' => 'menunggu'])" variant="soft" size="sm" class="mt-4">Tanggapi rujukan</x-button>
         </x-card>
         <x-card>
-            <h2 class="text-lg font-semibold">RPL yang Anda susun</h2>
-            <p class="mt-2 text-4xl font-semibold">{{ $servicePlanCount }}</p>
-            <a href="{{ route('service-plans.create') }}" class="mt-3 inline-block font-medium text-brand underline">Buat draf RPL baru</a>
+            <div class="flex items-center gap-3">
+                <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand"><x-icon name="file-text" class="size-6" /></span>
+                <h2 class="font-bold">RPL yang Anda susun</h2>
+            </div>
+            <p class="mt-4 text-5xl font-extrabold">{{ $servicePlanCount }}</p>
+            <x-button :href="route('service-plans.create')" variant="soft" size="sm" icon="plus" class="mt-4">Buat draf RPL</x-button>
         </x-card>
+        <x-feature-card icon="book" title="Informasi karier" :href="route('careers.index')" class="sm:col-span-2 xl:col-span-1">
+            Tinjau informasi jurusan yang dibaca siswa beserta sumber dan tanggal pembaruannya.
+        </x-feature-card>
     </div>
 
     <x-card class="mt-6" aria-labelledby="terbaru-heading">
-        <h2 id="terbaru-heading" class="text-xl font-semibold">Rujukan terbaru yang menunggu</h2>
+        <h2 id="terbaru-heading" class="text-xl font-bold">Rujukan terbaru yang menunggu</h2>
         @if ($pendingReferrals->isEmpty())
-            <p class="mt-3 text-muted">Tidak ada rujukan yang menunggu.</p>
+            <p class="mt-3 text-muted">Tidak ada rujukan yang menunggu. Semua sudah ditanggapi.</p>
         @else
-            <ul class="mt-3 divide-y divide-line">
+            <ul class="mt-4 divide-y divide-line">
                 @foreach ($pendingReferrals as $referral)
-                    <li class="py-3">
-                        <p class="font-medium">{{ $referral->student->name }} @if ($referral->student->class_name) ({{ $referral->student->class_name }}) @endif: {{ $referral->topic }}</p>
-                        <p class="text-sm text-muted">{{ $referral->sourceLabel() }} · {{ $referral->created_at->diffForHumans() }}</p>
+                    <li class="flex flex-wrap items-center gap-4 py-4">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft font-bold text-accent" aria-hidden="true">{{ Str::upper(Str::substr($referral->student->name, 0, 1)) }}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold">{{ $referral->student->name }}@if ($referral->student->class_name) <span class="font-normal text-muted">({{ $referral->student->class_name }})</span>@endif: {{ $referral->topic }}</p>
+                            <p class="text-sm text-muted">{{ $referral->sourceLabel() }} · {{ $referral->created_at->diffForHumans() }}</p>
+                        </div>
                     </li>
                 @endforeach
             </ul>
+            <x-button :href="route('referrals.index', ['status' => 'menunggu'])" variant="secondary" size="sm" icon="arrow-right" class="mt-2">Lihat semua</x-button>
         @endif
     </x-card>
 </x-layouts.app>

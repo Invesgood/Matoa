@@ -15,12 +15,12 @@ use App\Support\RiasecAssessment;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Talks to Claude for the CARIS AI features: student career chat and RPL drafting for guru BK.
+ * Talks to Claude for the Matoa features: student career chat and RPL drafting for guru BK.
  */
 class CareerAssistant
 {
     private const CHAT_SYSTEM_PROMPT = <<<'PROMPT'
-Kamu adalah CARIS AI, asisten informasi karier untuk siswa SMA/SMK di Indonesia. Kamu adalah alat pendukung layanan Bimbingan dan Konseling (BK) bidang karier, bukan penentu jurusan.
+Kamu adalah Matoa, asisten informasi karier untuk siswa SMA/SMK di Indonesia. Kamu adalah alat pendukung layanan Bimbingan dan Konseling (BK) bidang karier, bukan penentu jurusan.
 
 Cara kamu membantu:
 - Bantu siswa mengeksplorasi minat, jurusan kuliah, dan pilihan karier dengan bahasa Indonesia yang ramah, sederhana, dan singkat (umumnya 2-4 paragraf pendek atau daftar singkat).
@@ -42,9 +42,9 @@ Tulis dalam bahasa Indonesia baku dan format Markdown dengan bagian berikut, ses
 4. Langkah-langkah Kegiatan (Tahap Awal/Pendahuluan, Tahap Inti, Tahap Penutup, dengan perkiraan waktu yang jumlahnya sama dengan alokasi waktu)
 5. Evaluasi (Evaluasi Proses dan Evaluasi Hasil, termasuk contoh pertanyaan refleksi siswa)
 6. Tindak Lanjut
-7. Catatan penggunaan CARIS AI: jelaskan singkat bagaimana siswa memakai fitur eksplorasi dan tanya jawab CARIS AI dalam kegiatan, bahwa AI adalah alat pendukung bukan penentu jurusan, dan bahwa hasilnya dibahas bersama guru BK.
+7. Catatan penggunaan Matoa: jelaskan singkat bagaimana siswa memakai fitur eksplorasi dan tanya jawab Matoa dalam kegiatan, bahwa AI adalah alat pendukung bukan penentu jurusan, dan bahwa hasilnya dibahas bersama guru BK.
 
-Buat kegiatan yang inklusif: sertakan penyesuaian untuk siswa berkebutuhan khusus, termasuk siswa tunanetra (materi dibacakan, fitur suara CARIS AI, deskripsi verbal media visual). Jangan menambahkan pengantar atau penutup di luar dokumen RPL.
+Buat kegiatan yang inklusif: sertakan penyesuaian untuk siswa berkebutuhan khusus, termasuk siswa tunanetra (materi dibacakan, fitur suara Matoa, deskripsi verbal media visual). Jangan menambahkan pengantar atau penutup di luar dokumen RPL.
 PROMPT;
 
     public function __construct(private ?Client $client = null) {}
@@ -119,7 +119,7 @@ PROMPT;
 
         if ($careers->isNotEmpty()) {
             $lines[] = '';
-            $lines[] = 'Jurusan yang informasinya tersedia di menu "Informasi Karier" CARIS AI (nama, rumpun, kode RIASEC):';
+            $lines[] = 'Jurusan yang informasinya tersedia di menu "Informasi Karier" Matoa (nama, rumpun, kode RIASEC):';
 
             foreach ($careers as $career) {
                 $lines[] = "- {$career->name} ({$career->field}, {$career->riasec_codes})";
@@ -145,19 +145,19 @@ PROMPT;
                 betas: ['server-side-fallback-2026-07-01'],
             );
         } catch (AuthenticationException $exception) {
-            Log::error('CARIS AI: Anthropic API key ditolak.', ['message' => $exception->getMessage()]);
+            Log::error('Matoa: Anthropic API key ditolak.', ['message' => $exception->getMessage()]);
 
             throw new AssistantUnavailableException('Layanan AI belum dikonfigurasi dengan benar. Hubungi admin sekolah.');
         } catch (RateLimitException) {
             throw new AssistantUnavailableException('Layanan AI sedang sibuk. Coba lagi dalam satu menit.');
         } catch (APIStatusException|APIConnectionException $exception) {
-            Log::warning('CARIS AI: permintaan ke Claude gagal.', ['message' => $exception->getMessage()]);
+            Log::warning('Matoa: permintaan ke Claude gagal.', ['message' => $exception->getMessage()]);
 
             throw new AssistantUnavailableException('Layanan AI sedang tidak dapat dihubungi. Coba lagi nanti.');
         }
 
         if ($response->stopReason === 'refusal') {
-            throw new AssistantUnavailableException('CARIS AI tidak dapat menjawab pertanyaan ini. Silakan diskusikan langsung dengan guru BK.');
+            throw new AssistantUnavailableException('Matoa tidak dapat menjawab pertanyaan ini. Silakan diskusikan langsung dengan guru BK.');
         }
 
         $text = '';
@@ -169,7 +169,7 @@ PROMPT;
         }
 
         if (trim($text) === '') {
-            throw new AssistantUnavailableException('CARIS AI tidak memberikan jawaban. Coba ulangi pertanyaanmu.');
+            throw new AssistantUnavailableException('Matoa tidak memberikan jawaban. Coba ulangi pertanyaanmu.');
         }
 
         return trim($text);
