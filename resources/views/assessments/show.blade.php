@@ -74,7 +74,7 @@
 
     <section aria-labelledby="jurusan-heading" class="mt-12">
         <h2 id="jurusan-heading" class="text-2xl font-extrabold tracking-tight">Jurusan yang bisa kamu jelajahi</h2>
-        <p class="mt-1 text-muted">Jurusan berikut memiliki kesamaan dengan dua minat terkuatmu. Daftar disusun menurut abjad, bukan peringkat.</p>
+        <p class="mt-1 text-muted">Jurusan berikut memiliki kesamaan dengan dua minat terkuatmu, diurutkan dari yang paling sejalan dengan skor minatmu. Urutan ini hanya titik awal eksplorasi, bukan peringkat mutlak: kemampuan, nilai, dan cita-citamu juga penting.</p>
         @if ($relatedCareers->isEmpty())
             <x-empty-state icon="book" title="Belum ada yang cocok di katalog" class="mt-5">Jelajahi semua jurusan di menu Informasi Karier.</x-empty-state>
         @else

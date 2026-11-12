@@ -59,6 +59,7 @@ class AssessmentController extends Controller
             ->orderBy('name')
             ->get()
             ->filter(fn (Career $career): bool => $career->sharedCodesWith(substr($assessment->top_codes, 0, 2)) !== [])
+            ->sortByDesc(fn (Career $career): int => $career->relevanceTo($assessment->scores))
             ->values();
 
         return view('assessments.show', [

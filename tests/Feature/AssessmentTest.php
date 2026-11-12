@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Assessment;
+use App\Models\Career;
 use App\Models\User;
 use App\Support\RiasecAssessment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -86,5 +87,25 @@ class AssessmentTest extends TestCase
             ->assertOk()
             ->assertSee('Tiga minat terkuatmu: SAI')
             ->assertSee('Bahas bersama guru BK');
+    }
+
+    public function test_suggested_careers_are_ordered_by_how_well_they_match_the_scores(): void
+    {
+        Career::factory()->create(['name' => 'Akuntansi', 'riasec_codes' => 'CEI']);
+        Career::factory()->create(['name' => 'Desain Komunikasi Visual', 'riasec_codes' => 'AER']);
+        Career::factory()->create(['name' => 'Psikologi', 'riasec_codes' => 'SIA']);
+        Career::factory()->create(['name' => 'Teknik Sipil', 'riasec_codes' => 'RIC']);
+
+        $assessment = Assessment::factory()->create([
+            'scores' => ['R' => 0, 'I' => 6, 'A' => 8, 'S' => 10, 'E' => 2, 'C' => 1],
+            'top_codes' => 'SAI',
+        ]);
+
+        $this->actingAs($assessment->user)
+            ->get("/asesmen/{$assessment->id}")
+            ->assertOk()
+            ->assertSeeInOrder(['Psikologi', 'Desain Komunikasi Visual'])
+            ->assertDontSee('Akuntansi')
+            ->assertDontSee('Teknik Sipil');
     }
 }

@@ -20,6 +20,27 @@ class Referral extends Model
         'selesai' => 'Selesai',
     ];
 
+    /**
+     * Statuses offered as filter chips on the referral pages. Scheduled meetings are managed
+     * from the Jadwal Bimbingan page instead, and still appear under "Semua".
+     *
+     * @var array<string, string>
+     */
+    public const FILTER_STATUSES = [
+        'menunggu' => 'Menunggu tanggapan',
+        'selesai' => 'Selesai',
+    ];
+
+    /**
+     * Statuses a guru BK can set when responding; "menunggu" is only the initial state.
+     *
+     * @var array<string, string>
+     */
+    public const RESPONSE_STATUSES = [
+        'dijadwalkan' => 'Dijadwalkan',
+        'selesai' => 'Selesai',
+    ];
+
     public const SOURCES = [
         'manual' => 'Diajukan langsung',
         'asesmen' => 'Dari hasil asesmen',

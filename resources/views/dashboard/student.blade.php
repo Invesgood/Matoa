@@ -49,6 +49,28 @@
         </x-card>
 
         <div class="space-y-6">
+            <x-card aria-labelledby="jadwal-heading">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 id="jadwal-heading" class="text-xl font-bold">Jadwal bimbingan</h2>
+                    <a href="{{ route('schedule.index') }}" class="text-sm font-bold text-brand underline underline-offset-4">Semua</a>
+                </div>
+                @if ($nextMeeting)
+                    <div class="mt-4 flex gap-3 rounded-xl bg-brand-soft p-4">
+                        <x-icon name="calendar" class="mt-0.5 size-6 text-brand" />
+                        <div>
+                            <p class="font-bold text-brand">
+                                @if ($nextMeeting->scheduled_at->isToday()) Hari ini, @elseif ($nextMeeting->scheduled_at->isTomorrow()) Besok, @endif
+                                {{ $nextMeeting->scheduled_at->translatedFormat('l, d F Y, \\p\\u\\k\\u\\l H.i') }}
+                            </p>
+                            <p class="mt-1">Bertemu {{ $nextMeeting->counselor?->name ?? 'guru BK' }}</p>
+                            <p class="text-sm text-muted">{{ $nextMeeting->topic }}</p>
+                        </div>
+                    </div>
+                @else
+                    <p class="mt-3 text-muted">Belum ada pertemuan yang dijadwalkan.</p>
+                @endif
+            </x-card>
+
             <x-card aria-labelledby="rujukan-heading">
                 <div class="flex items-center justify-between gap-2">
                     <h2 id="rujukan-heading" class="text-xl font-bold">Rujukan terbaru</h2>

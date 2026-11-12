@@ -7,6 +7,8 @@ use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReferralController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ServicePlanController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/bandingkan', ComparisonController::class)->name('careers.compare');
 
     Route::get('/rujukan', [ReferralController::class, 'index'])->name('referrals.index');
+    Route::get('/jadwal', ScheduleController::class)->name('schedule.index');
 
     Route::middleware('role:'.User::ROLE_STUDENT)->group(function () {
         Route::get('/asesmen', [AssessmentController::class, 'index'])->name('assessments.index');
@@ -48,6 +51,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:'.User::ROLE_COUNSELOR)->group(function () {
         Route::patch('/rujukan/{referral}', [ReferralController::class, 'update'])->name('referrals.update');
+
+        Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/laporan/unduh', [ReportController::class, 'download'])->name('reports.download');
 
         Route::get('/rpl', [ServicePlanController::class, 'index'])->name('service-plans.index');
         Route::get('/rpl/buat', [ServicePlanController::class, 'create'])->name('service-plans.create');

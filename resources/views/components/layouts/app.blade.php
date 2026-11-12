@@ -95,7 +95,7 @@
         </section>
 
         @auth
-            <div class="lg:grid lg:min-h-[calc(100vh-3rem)] lg:grid-cols-[17rem_1fr]">
+            <div class="lg:grid lg:min-h-[calc(100vh-3rem)] lg:grid-cols-[17rem_1fr] print:block">
                 {{-- Mobile top bar --}}
                 <header class="no-print sticky top-0 z-30 flex items-center justify-between border-b border-line bg-card/95 px-4 py-3 backdrop-blur lg:hidden" data-no-read>
                     <a href="{{ route('dashboard') }}"><x-logo /></a>
@@ -127,8 +127,10 @@
                                 <p class="px-3 text-xs font-bold tracking-wider text-muted uppercase">Bimbingan</p>
                                 <ul class="mt-2 space-y-1">
                                     <x-nav-link :href="route('referrals.index')" icon="users" voice="referrals" :active="request()->routeIs('referrals.*')">Rujukan Guru BK</x-nav-link>
+                                    <x-nav-link :href="route('schedule.index')" icon="calendar" voice="schedule" :active="request()->routeIs('schedule.*')">Jadwal Bimbingan</x-nav-link>
                                     @if ($user->isCounselor())
                                         <x-nav-link :href="route('service-plans.index')" icon="file-text" voice="service-plans" :active="request()->routeIs('service-plans.*')">Penyusunan RPL</x-nav-link>
+                                        <x-nav-link :href="route('reports.index')" icon="chart" voice="reports" :active="request()->routeIs('reports.*')">Laporan</x-nav-link>
                                     @endif
                                 </ul>
                             </div>

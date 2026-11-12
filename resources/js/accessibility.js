@@ -22,6 +22,8 @@ const NAV_COMMANDS = [
     { keywords: ['banding', 'perbandingan'], target: 'compare' },
     { keywords: ['rujukan', 'guru bk', 'konselor'], target: 'referrals' },
     { keywords: ['rpl', 'rencana pelaksanaan'], target: 'service-plans' },
+    { keywords: ['laporan', 'rekap', 'report'], target: 'reports' },
+    { keywords: ['jadwal', 'agenda', 'kalender'], target: 'schedule' },
     { keywords: ['aksesibilitas', 'panduan suara'], target: 'accessibility' },
     { keywords: ['masuk', 'login'], target: 'login' },
 ];

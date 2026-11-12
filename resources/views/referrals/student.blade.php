@@ -3,7 +3,11 @@
         <x-button :href="route('referrals.create')" icon="plus">Ajukan rujukan</x-button>
     </x-page-header>
 
-    @if ($referrals->isEmpty())
+    @include('referrals._status-filter')
+
+    @if ($referrals->isEmpty() && $status)
+        <x-empty-state icon="users" title="Tidak ada rujukan">Belum ada rujukanmu dengan status "{{ \App\Models\Referral::STATUSES[$status] }}".</x-empty-state>
+    @elseif ($referrals->isEmpty())
         <x-empty-state icon="users" title="Belum ada rujukan">
             Kalau kamu ingin berdiskusi langsung dengan guru BK, ajukan rujukan kapan saja.
             <x-slot:action><x-button :href="route('referrals.create')" icon="plus">Ajukan rujukan</x-button></x-slot:action>
@@ -20,9 +24,12 @@
                         <span><span class="sr-only">Status: </span>@include('referrals._status')</span>
                     </div>
                     <p class="mt-4 whitespace-pre-line">{{ $referral->message }}</p>
+                    @if ($referral->counselor)
+                        <p class="mt-3 flex items-center gap-2 text-sm font-semibold text-brand"><x-icon name="user" class="size-4" /> Guru BK: {{ $referral->counselor->name }}</p>
+                    @endif
                     @if ($referral->scheduled_at)
                         <p class="mt-4 flex items-center gap-2 rounded-xl bg-brand-soft px-4 py-3 font-bold text-brand">
-                            <x-icon name="calendar" /> Jadwal pertemuan: {{ $referral->scheduled_at->translatedFormat('l, d F Y, H.i') }}
+                            <x-icon name="calendar" /> Jadwal pertemuan: {{ $referral->scheduled_at->translatedFormat('l, d F Y, \\p\\u\\k\\u\\l H.i') }}
                         </p>
                     @endif
                     @if ($referral->counselor_note)

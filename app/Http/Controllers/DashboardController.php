@@ -13,14 +13,17 @@ class DashboardController extends Controller
         $user = $request->user();
 
         if ($user->isCounselor()) {
+            $ownReferrals = Referral::query()->whereBelongsTo($user, 'counselor');
+
             return view('dashboard.counselor', [
-                'pendingReferrals' => Referral::query()
+                'pendingReferrals' => (clone $ownReferrals)
                     ->with('student')
                     ->where('status', 'menunggu')
                     ->latest()
                     ->limit(5)
                     ->get(),
-                'pendingCount' => Referral::query()->where('status', 'menunggu')->count(),
+                'pendingCount' => (clone $ownReferrals)->where('status', 'menunggu')->count(),
+                'scheduledCount' => (clone $ownReferrals)->where('status', 'dijadwalkan')->count(),
                 'servicePlanCount' => $user->servicePlans()->count(),
             ]);
         }
@@ -28,6 +31,12 @@ class DashboardController extends Controller
         return view('dashboard.student', [
             'latestAssessment' => $user->latestAssessment,
             'referrals' => $user->referrals()->latest()->limit(3)->get(),
+            'nextMeeting' => $user->referrals()
+                ->with('counselor')
+                ->where('status', 'dijadwalkan')
+                ->where('scheduled_at', '>=', now()->startOfDay())
+                ->orderBy('scheduled_at')
+                ->first(),
         ]);
     }
 }

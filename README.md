@@ -83,6 +83,7 @@ Saat mengembangkan tampilan, gunakan `composer run dev` agar perubahan CSS/JS la
 | --- | --- | --- |
 | Siswa | `siswa@matoa.test` | `password` |
 | Guru BK | `gurubk@matoa.test` | `password` |
+| Guru BK | `gurubk2@matoa.test` | `password` |
 
 Siswa baru bisa mendaftar sendiri di halaman Daftar. Akun guru BK dibuat oleh sekolah (lihat `database/seeders/DatabaseSeeder.php`).
 

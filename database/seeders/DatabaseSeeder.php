@@ -21,6 +21,11 @@ class DatabaseSeeder extends Seeder
         );
 
         User::firstOrCreate(
+            ['email' => 'gurubk2@matoa.test'],
+            User::factory()->counselor()->raw(['name' => 'Bapak Guru BK', 'email' => 'gurubk2@matoa.test']),
+        );
+
+        User::firstOrCreate(
             ['email' => 'siswa@matoa.test'],
             User::factory()->raw(['name' => 'Siswa Demo', 'email' => 'siswa@matoa.test', 'class_name' => 'XII IPA 1']),
         );

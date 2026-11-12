@@ -1,8 +1,8 @@
 <x-layouts.app title="Dasbor Guru BK">
     <x-page-header eyebrow="Dasbor guru BK" :title="'Selamat datang, '.auth()->user()->name"
-        description="Pantau rujukan siswa dan siapkan layanan karier dengan bantuan Matoa." />
+        description="Pantau rujukan dari siswa yang memilih Anda dan siapkan layanan karier dengan bantuan Matoa." />
 
-    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <x-card>
             <div class="flex items-center gap-3">
                 <span class="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent"><x-icon name="users" class="size-6" /></span>
@@ -13,21 +13,29 @@
         </x-card>
         <x-card>
             <div class="flex items-center gap-3">
+                <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand"><x-icon name="calendar" class="size-6" /></span>
+                <h2 class="font-bold">Pertemuan terjadwal</h2>
+            </div>
+            <p class="mt-4 text-5xl font-extrabold">{{ $scheduledCount }}</p>
+            <x-button :href="route('schedule.index')" variant="soft" size="sm" class="mt-4">Lihat jadwal</x-button>
+        </x-card>
+        <x-card>
+            <div class="flex items-center gap-3">
                 <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand"><x-icon name="file-text" class="size-6" /></span>
                 <h2 class="font-bold">RPL yang Anda susun</h2>
             </div>
             <p class="mt-4 text-5xl font-extrabold">{{ $servicePlanCount }}</p>
             <x-button :href="route('service-plans.create')" variant="soft" size="sm" icon="plus" class="mt-4">Buat draf RPL</x-button>
         </x-card>
-        <x-feature-card icon="book" title="Informasi karier" :href="route('careers.index')" class="sm:col-span-2 xl:col-span-1">
+        <x-feature-card icon="book" title="Informasi karier" :href="route('careers.index')">
             Tinjau informasi jurusan yang dibaca siswa beserta sumber dan tanggal pembaruannya.
         </x-feature-card>
     </div>
 
     <x-card class="mt-6" aria-labelledby="terbaru-heading">
-        <h2 id="terbaru-heading" class="text-xl font-bold">Rujukan terbaru yang menunggu</h2>
+        <h2 id="terbaru-heading" class="text-xl font-bold">Rujukan terbaru untuk Anda yang menunggu</h2>
         @if ($pendingReferrals->isEmpty())
-            <p class="mt-3 text-muted">Tidak ada rujukan yang menunggu. Semua sudah ditanggapi.</p>
+            <p class="mt-3 text-muted">Tidak ada rujukan yang menunggu tanggapan Anda.</p>
         @else
             <ul class="mt-4 divide-y divide-line">
                 @foreach ($pendingReferrals as $referral)

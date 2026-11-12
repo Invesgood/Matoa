@@ -20,6 +20,7 @@ class ReferralFactory extends Factory
     {
         return [
             'student_id' => User::factory(),
+            'counselor_id' => User::factory()->counselor(),
             'source' => 'manual',
             'topic' => 'Bingung memilih jurusan',
             'message' => fake()->sentence(),
