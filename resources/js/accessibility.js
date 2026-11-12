@@ -15,10 +15,10 @@ import {
  * Spoken navigation commands. Each entry lists keywords and the nav link (data-voice-nav) it opens.
  */
 const NAV_COMMANDS = [
-    { keywords: ['dasbor', 'beranda', 'halaman utama', 'menu utama'], target: 'dashboard' },
-    { keywords: ['asesmen', 'tes minat', 'minat bakat'], target: 'assessments' },
-    { keywords: ['konsultasi', 'chat', 'tanya ai', 'bertanya'], target: 'consultation' },
-    { keywords: ['informasi karier', 'informasi jurusan', 'daftar jurusan', 'karier'], target: 'careers' },
+    { keywords: ['dasbor', 'dashboard', 'dasbord', 'desbor', 'dash board', 'beranda', 'home', 'halaman utama', 'menu utama'], target: 'dashboard' },
+    { keywords: ['asesmen', 'assessment', 'asesment', 'tes minat', 'minat bakat'], target: 'assessments' },
+    { keywords: ['konsultasi', 'chat', 'cet', 'tanya ai', 'bertanya'], target: 'consultation' },
+    { keywords: ['informasi karier', 'informasi karir', 'informasi jurusan', 'daftar jurusan', 'karier', 'karir'], target: 'careers' },
     { keywords: ['banding', 'perbandingan'], target: 'compare' },
     { keywords: ['rujukan', 'guru bk', 'konselor'], target: 'referrals' },
     { keywords: ['rpl', 'rencana pelaksanaan'], target: 'service-plans' },
