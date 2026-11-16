@@ -1,4 +1,13 @@
 <x-layouts.app title="Hasil Asesmen">
+    <p class="sr-only" data-voice-guide data-no-read>
+        Hasil asesmen minatmu. Tiga minat terkuatmu adalah {{ implode(', ', \App\Support\RiasecAssessment::labelsFor($assessment->top_codes)) }}.
+        @if ($relatedCareers->isNotEmpty())
+            Jurusan yang paling sejalan dengan minatmu: {{ $relatedCareers->take(3)->pluck('name')->join(', ', ', dan ') }}.
+        @endif
+        Hasil ini menggambarkan kecenderungan minat, bukan penentu jurusan.
+        Tekan Alt Shift B untuk membacakan hasil lengkap. Tekan 2 untuk mendiskusikannya dengan AI, tekan 5 untuk mengajukan rujukan ke guru BK, atau tekan 0 untuk kembali ke dasbor. Tekan Ctrl untuk mengulang panduan ini.
+    </p>
+
     <x-page-header eyebrow="Hasil asesmen" title="Ini gambaran minatmu"
         :description="'Diisi pada '.$assessment->created_at->translatedFormat('d F Y, H.i').'. Hasil ini menggambarkan kecenderungan minat, bukan kemampuan, dan bukan penentu jurusan.'" />
 

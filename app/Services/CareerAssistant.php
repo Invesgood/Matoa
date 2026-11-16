@@ -12,10 +12,14 @@ use App\Models\Career;
 use App\Models\ServicePlan;
 use App\Models\User;
 use App\Support\RiasecAssessment;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Talks to Claude for the Matoa features: student career chat and RPL drafting for guru BK.
+ * Talks to the configured AI provider (Gemini or Claude) for the Matoa features:
+ * student career chat and RPL drafting for guru BK.
  */
 class CareerAssistant
 {
@@ -130,9 +134,88 @@ PROMPT;
     }
 
     /**
+     * Send the conversation to the configured AI provider (services.ai.provider) and return its text.
+     *
      * @param  list<array{role: string, content: string}>  $messages
      */
     private function complete(string $system, array $messages, string $effort, int $maxTokens): string
+    {
+        $text = match (config('services.ai.provider')) {
+            'gemini' => $this->completeWithGemini($system, $messages, $maxTokens),
+            default => $this->completeWithClaude($system, $messages, $effort, $maxTokens),
+        };
+
+        if (trim($text) === '') {
+            throw new AssistantUnavailableException('Matoa tidak memberikan jawaban. Coba ulangi pertanyaanmu.');
+        }
+
+        return trim($text);
+    }
+
+    /**
+     * @param  list<array{role: string, content: string}>  $messages
+     */
+    private function completeWithGemini(string $system, array $messages, int $maxTokens): string
+    {
+        $apiKey = config('services.gemini.key');
+
+        if (blank($apiKey)) {
+            throw new AssistantUnavailableException('Layanan AI belum diaktifkan: isi GEMINI_API_KEY di file .env.');
+        }
+
+        $model = config('services.gemini.model');
+
+        try {
+            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                ->timeout(60)
+                ->retry(2, 1500, fn (\Throwable $exception): bool => $exception instanceof RequestException && $exception->response->status() === 503, throw: false)
+                ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
+                    'systemInstruction' => ['parts' => [['text' => $system]]],
+                    'contents' => array_map(fn (array $message): array => [
+                        'role' => $message['role'] === 'assistant' ? 'model' : 'user',
+                        'parts' => [['text' => $message['content']]],
+                    ], $messages),
+                    'generationConfig' => ['maxOutputTokens' => $maxTokens],
+                ]);
+        } catch (ConnectionException $exception) {
+            Log::warning('Matoa: Gemini tidak dapat dihubungi.', ['message' => $exception->getMessage()]);
+
+            throw new AssistantUnavailableException('Layanan AI sedang tidak dapat dihubungi. Coba lagi nanti.');
+        }
+
+        if ($response->status() === 429) {
+            throw new AssistantUnavailableException('Layanan AI sedang sibuk atau kuota habis. Coba lagi dalam satu menit.');
+        }
+
+        if (in_array($response->status(), [400, 401, 403, 404], true)) {
+            Log::error('Matoa: permintaan ke Gemini ditolak.', ['status' => $response->status(), 'body' => $response->json('error.message')]);
+
+            throw new AssistantUnavailableException('Layanan AI belum dikonfigurasi dengan benar (periksa GEMINI_API_KEY dan GEMINI_MODEL).');
+        }
+
+        if ($response->failed()) {
+            Log::warning('Matoa: permintaan ke Gemini gagal.', ['status' => $response->status(), 'body' => $response->json('error.message')]);
+
+            throw new AssistantUnavailableException('Layanan AI sedang tidak dapat dihubungi. Coba lagi nanti.');
+        }
+
+        $candidate = $response->json('candidates.0');
+
+        if ($response->json('promptFeedback.blockReason') || in_array($candidate['finishReason'] ?? null, ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'], true)) {
+            throw new AssistantUnavailableException('Matoa tidak dapat menjawab pertanyaan ini. Silakan diskusikan langsung dengan guru BK.');
+        }
+
+        return collect($candidate['content']['parts'] ?? [])
+            ->reject(fn (array $part): bool => (bool) ($part['thought'] ?? false))
+            ->pluck('text')
+            ->filter()
+            ->implode('');
+    }
+
+    /**
+     * @param  list<array{role: string, content: string}>  $messages
+     */
+    private function completeWithClaude(string $system, array $messages, string $effort, int $maxTokens): string
     {
         try {
             $response = $this->client()->beta->messages->create(
@@ -168,11 +251,7 @@ PROMPT;
             }
         }
 
-        if (trim($text) === '') {
-            throw new AssistantUnavailableException('Matoa tidak memberikan jawaban. Coba ulangi pertanyaanmu.');
-        }
-
-        return trim($text);
+        return $text;
     }
 
     private function client(): Client

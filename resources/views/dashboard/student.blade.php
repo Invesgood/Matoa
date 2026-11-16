@@ -17,6 +17,27 @@
 @endphp
 
 <x-layouts.app title="Dasbor">
+    <p class="sr-only" data-voice-guide data-no-read>
+        Kamu berada di dasbor Matoa, {{ auth()->user()->name }}.
+        @if ($latestAssessment)
+            Hasil asesmen minat terakhirmu: {{ implode(', ', \App\Support\RiasecAssessment::labelsFor($latestAssessment->top_codes)) }}.
+        @else
+            Kamu belum mengikuti asesmen minat. Disarankan mulai dari asesmen dengan menekan 1.
+        @endif
+        @if ($nextMeeting)
+            Jadwal bimbingan terdekat: {{ $nextMeeting->scheduled_at->translatedFormat('l, d F Y, \\p\\u\\k\\u\\l H.i') }}, bertemu {{ $nextMeeting->counselor?->name ?? 'guru BK' }}.
+        @endif
+        Pilih menu dengan menekan angka.
+        Tekan 1 untuk asesmen minat bakat.
+        Tekan 2 untuk konsultasi dengan AI.
+        Tekan 3 untuk informasi karier.
+        Tekan 4 untuk jadwal bimbingan.
+        Tekan 5 untuk rujukan ke guru BK.
+        Tekan 6 untuk membandingkan jurusan.
+        Tekan Ctrl kapan saja untuk mengulang panduan ini.
+        Di halaman mana pun, tekan 0 untuk kembali ke dasbor, dan tekan Ctrl untuk mendengarkan panduan halaman yang baru terbuka atau mengulangnya.
+    </p>
+
     <x-page-header eyebrow="Dasbor siswa" :title="'Halo, '.auth()->user()->name.'!'"
         description="Mau mulai dari mana hari ini? Ingat, Matoa membantu kamu berpikir. Keputusan tetap milikmu bersama guru BK dan orang tua." />
 

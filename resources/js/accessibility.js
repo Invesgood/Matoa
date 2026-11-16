@@ -4,6 +4,7 @@ import {
     canSpeak,
     listenErrorMessage,
     listenOnce,
+    onCtrlAlone,
     readableText,
     saveSettings,
     settings,
@@ -37,6 +38,7 @@ export function initAccessibility() {
     bindToolbar();
     bindReadButtons();
     bindShortcuts();
+    bindNumberKeys();
     readOnLoadInVoiceMode();
 }
 
@@ -164,35 +166,108 @@ function bindShortcuts() {
 }
 
 /**
- * In voice mode, read the page title and any flash message on load. Browsers may block speech
- * until the first interaction, so fall back to reading on the first key press or click.
+ * Spoken guide for the current page: an explicit [data-voice-guide] text when the page has one,
+ * otherwise its heading and description.
+ */
+function pageGuide() {
+    const explicit = document.querySelector('[data-voice-guide]')?.textContent.trim();
+    const flash = document.querySelector('[data-flash]')?.textContent.trim() ?? '';
+    const hasNumberKeys = document.querySelector('[data-voice-key]') !== null;
+
+    let guide = explicit;
+
+    if (!guide) {
+        const heading = document.querySelector('#main h1')?.textContent.trim() ?? document.title;
+        const description = document.querySelector('#main h1 + p')?.textContent.trim() ?? '';
+        guide = `Halaman ${heading}. ${description}`;
+    }
+
+    const keys = hasNumberKeys
+        ? ' Tekan Ctrl untuk mengulang panduan, tekan 0 untuk kembali ke dasbor, atau Alt Shift B untuk membacakan seluruh halaman.'
+        : ' Tekan Ctrl untuk mengulang panduan, atau Alt Shift B untuk membacakan seluruh halaman.';
+
+    return `${flash} ${guide}${explicit ? '' : keys}`.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Read the page guide and move focus straight to the page's main action, so pressing Enter
+ * works even while the guide is still being read.
+ */
+function speakPageGuide() {
+    document.querySelector('[data-voice-focus]')?.focus();
+
+    return speak(pageGuide());
+}
+
+/**
+ * In voice mode, read the page guide on load. Browsers block speech on a fresh page until the
+ * visitor presses something, so the guide then plays on the first key (Ctrl, as the voice guide
+ * tells them) or tap. Guest pages are handled by the voice-guided pop-up instead.
  */
 function readOnLoadInVoiceMode() {
-    if (!settings.voiceMode || !canSpeak) {
+    if (!settings.voiceMode || !canSpeak || document.querySelector('[data-voice-guide-dialog]')) {
         return;
     }
 
-    const heading = document.querySelector('#main h1')?.textContent.trim() ?? document.title;
-    const flash = document.querySelector('[data-flash]')?.textContent.trim() ?? '';
-    const intro = `Halaman ${heading}. ${flash} Tekan Alt Shift B untuk membacakan seluruh halaman, atau Alt Shift V untuk perintah suara.`;
+    // Ctrl on its own repeats the guide at any time, also while typing in a field.
+    onCtrlAlone(document, () => {
+        if (!document.querySelector('dialog[open]')) {
+            speakPageGuide();
+        }
+    });
 
-    speak(intro).then((result) => {
+    speakPageGuide().then((result) => {
         if (result !== 'blocked') {
             return;
         }
 
         const retry = (event) => {
-            if (event.type === 'keydown' && event.altKey) {
+            // Ctrl is handled by the repeat handler above; digits navigate.
+            if (event.type === 'keydown' && (event.altKey || event.key === 'Control' || /^[0-9]$/.test(event.key))) {
                 return;
             }
 
             document.removeEventListener('keydown', retry, true);
             document.removeEventListener('click', retry, true);
-            speak(intro);
+            speakPageGuide();
         };
 
         document.addEventListener('keydown', retry, true);
         document.addEventListener('click', retry, true);
+    });
+}
+
+/**
+ * In voice mode, number keys open menu items (links with data-voice-key) and 9 repeats the guide.
+ * Ignored while typing in a field.
+ */
+function bindNumberKeys() {
+    document.addEventListener('keydown', (event) => {
+        if (!settings.voiceMode || !/^[0-9]$/.test(event.key) || event.ctrlKey || event.altKey || event.metaKey) {
+            return;
+        }
+
+        if (event.target.closest('input, textarea, select, [contenteditable="true"], dialog')) {
+            return;
+        }
+
+        if (event.key === '9') {
+            event.preventDefault();
+            speakPageGuide();
+
+            return;
+        }
+
+        const link = document.querySelector(`[data-voice-key="${event.key}"]`);
+
+        if (!link) {
+            return;
+        }
+
+        event.preventDefault();
+        speak(`Membuka ${link.textContent.replace(/\s+\d\s*$/, '').trim()}. Tunggu sebentar, lalu tekan Ctrl untuk mendengarkan panduannya.`).then(() => {
+            window.location.href = link.href;
+        });
     });
 }
 

@@ -58,7 +58,7 @@ class ConsultationTest extends TestCase
 
     public function test_missing_api_key_is_reported_without_calling_the_api(): void
     {
-        config(['services.anthropic.key' => null]);
+        config(['services.ai.provider' => 'anthropic', 'services.anthropic.key' => null]);
 
         $this->actingAs(User::factory()->create())
             ->postJson('/konsultasi', ['message' => 'Halo'])

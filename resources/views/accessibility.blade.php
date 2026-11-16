@@ -2,6 +2,21 @@
     <x-page-header eyebrow="Aksesibilitas" title="Panduan fitur suara"
         description="Matoa dirancang agar dapat digunakan oleh siswa tunanetra dan siswa dengan hambatan penglihatan, baik dengan pembaca layar maupun dengan fitur suara bawaan." />
 
+    <section class="mb-5 rounded-2xl border border-accent/30 bg-accent-soft p-6" aria-labelledby="mode-suara-heading">
+        <div class="flex items-center gap-3">
+            <span class="grid size-11 place-items-center rounded-xl bg-card text-accent"><x-icon name="volume" /></span>
+            <h2 id="mode-suara-heading" class="text-xl font-bold">Mode suara: dibimbing dari awal</h2>
+        </div>
+        <ol class="mt-4 space-y-2">
+            <li>1. Di halaman depan, tekan tombol <strong>Aktifkan mode suara</strong>. Tombol ini juga yang pertama di bagian atas setiap halaman.</li>
+            <li>2. Matoa akan berbicara: tekan <strong>1</strong> untuk membuat akun, <strong>2</strong> untuk masuk, <strong>3</strong> untuk bantuan.</li>
+            <li>3. Matoa menanyakan nama, email, dan kata sandi satu per satu. Cukup ketik jawabannya, lalu tekan <strong>Enter</strong>. Tekan <strong>Escape</strong> untuk kembali ke menu.</li>
+            <li>4. Setelah masuk, setiap kali halaman baru terbuka, tekan tombol <strong>Ctrl</strong> untuk mendengarkan panduan halaman itu.</li>
+            <li>5. Pilih menu dengan menekan <strong>angka</strong>. Tekan <strong>0</strong> untuk kembali ke dasbor.</li>
+            <li>6. <strong>Lupa instruksinya?</strong> Tekan <strong>Ctrl</strong> kapan saja, juga saat sedang mengetik, untuk mengulang instruksi.</li>
+        </ol>
+    </section>
+
     <div class="grid gap-5 lg:grid-cols-2">
         <x-card aria-labelledby="mulai-heading">
             <div class="flex items-center gap-3">
@@ -35,6 +50,8 @@
                     ['Esc', 'Hentikan suara atau tutup panel'],
                     ['Alt + Shift + V', 'Ucapkan perintah suara'],
                     ['Enter', 'Kirim pertanyaan di Konsultasi AI (Shift + Enter untuk baris baru)'],
+                    ['Ctrl', 'Dengarkan atau ulangi instruksi dan panduan halaman, kapan saja (mode suara)'],
+                    ['0 – 7', 'Buka menu: 0 dasbor, lalu angka sesuai panduan dasbor (mode suara)'],
                 ] as [$keys, $action])
                     <div class="flex flex-wrap items-center justify-between gap-2 py-3">
                         <dt><kbd class="rounded-lg border border-line bg-page px-2 py-1 font-mono text-sm font-bold">{{ $keys }}</kbd></dt>

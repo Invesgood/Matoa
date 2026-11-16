@@ -59,13 +59,17 @@ Jika MySQL-mu memakai password (misalnya MySQL/MariaDB di Docker), isi `DB_PASSW
 
 ### Aktifkan AI
 
-Fitur Konsultasi AI dan penyusunan RPL memakai Claude dari Anthropic. Buat API key di [platform.claude.com](https://platform.claude.com/), lalu isi di file `.env`:
+Fitur Konsultasi AI dan penyusunan RPL bisa memakai **Gemini** (bawaan) atau **Claude**. Isi di file `.env`:
 
 ```env
-ANTHROPIC_API_KEY=isi-api-key-kamu
+AI_PROVIDER=gemini
+GEMINI_API_KEY=isi-api-key-gemini
+GEMINI_MODEL=gemini-3.6-flash
 ```
 
-Tanpa API key, fitur lain tetap berjalan; fitur AI hanya menampilkan pesan bahwa AI belum diaktifkan. Jangan pernah meng-commit file `.env`.
+API key Gemini dibuat di [Google AI Studio](https://aistudio.google.com/). Untuk memakai Claude, ganti `AI_PROVIDER=anthropic` lalu isi `ANTHROPIC_API_KEY` dan `ANTHROPIC_MODEL`.
+
+Setelah mengubah `.env`, jalankan `php artisan config:clear`. Tanpa API key, fitur lain tetap berjalan; fitur AI hanya menampilkan pesan bahwa AI belum diaktifkan. Jangan pernah meng-commit file `.env`.
 
 ## Menjalankan
 

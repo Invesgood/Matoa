@@ -1,4 +1,10 @@
 <x-layouts.app title="Mulai Asesmen">
+    <p class="sr-only" data-voice-guide data-no-read>
+        Halaman asesmen minat, berisi 30 pernyataan singkat. Tidak ada jawaban benar atau salah.
+        Tekan Enter untuk mulai mengisi dengan suara. Matoa akan membacakan setiap pernyataan, lalu kamu menjawab dengan mengucapkan tidak, agak, atau sangat.
+        Tekan Ctrl untuk mengulang panduan ini, atau 0 untuk kembali ke dasbor.
+    </p>
+
     <x-page-header eyebrow="Asesmen" title="Seberapa sesuai pernyataan ini denganmu?"
         description="Baca setiap pernyataan, lalu pilih jawaban yang paling menggambarkan dirimu. Tidak ada jawaban benar atau salah." readTarget="#petunjuk" />
 
@@ -27,7 +33,7 @@
                         Ucapkan "lewati" untuk melompati, "ulangi" untuk mendengar lagi, atau "berhenti" untuk keluar.
                     </p>
                     <div class="mt-4 flex flex-wrap items-center gap-3" data-no-read>
-                        <x-button type="button" icon="mic" data-assessment-voice-start>Mulai isi dengan suara</x-button>
+                        <x-button type="button" icon="mic" data-assessment-voice-start data-voice-focus>Mulai isi dengan suara</x-button>
                         <x-button type="button" variant="danger" icon="stop" data-assessment-voice-stop hidden>Hentikan mode suara</x-button>
                         <p data-assessment-voice-status role="status" class="font-semibold"></p>
                     </div>

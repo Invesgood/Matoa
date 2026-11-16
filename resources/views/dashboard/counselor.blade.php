@@ -1,4 +1,18 @@
 <x-layouts.app title="Dasbor Guru BK">
+    <p class="sr-only" data-voice-guide data-no-read>
+        Anda berada di dasbor guru BK Matoa, {{ auth()->user()->name }}.
+        Ada {{ $pendingCount }} rujukan menunggu tanggapan dan {{ $scheduledCount }} pertemuan terjadwal.
+        Pilih menu dengan menekan angka.
+        Tekan 1 untuk rujukan dari siswa.
+        Tekan 2 untuk jadwal bimbingan.
+        Tekan 3 untuk penyusunan RPL.
+        Tekan 4 untuk laporan.
+        Tekan 5 untuk informasi karier.
+        Tekan 6 untuk membandingkan jurusan.
+        Tekan Ctrl kapan saja untuk mengulang panduan ini.
+        Di halaman mana pun, tekan 0 untuk kembali ke dasbor, dan tekan Ctrl untuk mendengarkan panduan halaman yang baru terbuka atau mengulangnya.
+    </p>
+
     <x-page-header eyebrow="Dasbor guru BK" :title="'Selamat datang, '.auth()->user()->name"
         description="Pantau rujukan dari siswa yang memilih Anda dan siapkan layanan karier dengan bantuan Matoa." />
 

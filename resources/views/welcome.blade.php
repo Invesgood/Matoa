@@ -9,7 +9,17 @@
                 Matoa membantu siswa mengenal minat, menjelajahi jurusan, dan bertanya seputar karier, dengan suara maupun teks.
                 Matoa adalah teman berpikir, bukan penentu jurusan. Hasilnya kamu bahas bersama guru BK.
             </p>
-            <div class="mt-8 flex flex-wrap gap-3">
+            @guest
+                <button type="button" data-voice-guide-start
+                    class="mt-8 flex w-full max-w-xl items-center gap-4 rounded-2xl bg-accent px-6 py-5 text-left text-white shadow-md transition hover:brightness-110 high-contrast:text-black">
+                    <span class="grid size-14 shrink-0 place-items-center rounded-full bg-white/20" aria-hidden="true"><x-icon name="volume" class="size-7" /></span>
+                    <span>
+                        <span class="block text-xl font-extrabold">Aktifkan mode suara</span>
+                        <span class="block text-white/90 high-contrast:text-black">Untuk pengguna tunanetra: Matoa akan membimbing Anda dengan suara.</span>
+                    </span>
+                </button>
+            @endguest
+            <div class="mt-6 flex flex-wrap gap-3">
                 @auth
                     <x-button :href="route('dashboard')" size="lg" icon="arrow-right">Buka dasbor</x-button>
                 @else

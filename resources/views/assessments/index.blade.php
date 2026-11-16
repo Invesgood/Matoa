@@ -1,7 +1,18 @@
 <x-layouts.app title="Asesmen Minat Bakat">
+    <p class="sr-only" data-voice-guide data-no-read>
+        Halaman asesmen minat bakat.
+        @if ($assessments->isEmpty())
+            Kamu belum pernah mengikuti asesmen. Asesmen berisi 30 pernyataan singkat dan bisa dijawab dengan suara.
+            Tekan Enter untuk mulai asesmen.
+        @else
+            Kamu sudah mengikuti asesmen {{ $assessments->count() }} kali. Hasil terakhirmu: {{ implode(', ', \App\Support\RiasecAssessment::labelsFor($assessments->first()->top_codes)) }}.
+            Tekan Enter untuk mengulang asesmen, atau tekan 8 untuk membuka hasil terakhir.
+        @endif
+        Tekan Ctrl untuk mengulang panduan ini, atau 0 untuk kembali ke dasbor.
+    </p>
     <x-page-header eyebrow="Asesmen" title="Asesmen minat bakat"
         description="Petakan kecenderungan minatmu dengan model RIASEC (Holland). Hasilnya bukan vonis, melainkan bahan refleksi dan diskusi dengan guru BK.">
-        <x-button :href="route('assessments.create')" :icon="$assessments->isEmpty() ? 'arrow-right' : 'refresh'">{{ $assessments->isEmpty() ? 'Mulai asesmen' : 'Ulangi asesmen' }}</x-button>
+        <x-button :href="route('assessments.create')" :icon="$assessments->isEmpty() ? 'arrow-right' : 'refresh'" data-voice-focus>{{ $assessments->isEmpty() ? 'Mulai asesmen' : 'Ulangi asesmen' }}</x-button>
     </x-page-header>
 
     <div class="mb-8 grid gap-4 sm:grid-cols-3">
@@ -30,7 +41,7 @@
                             <p class="text-sm text-muted">Kode minat: {{ $assessment->top_codes }}</p>
                         </div>
                         <x-badge :tone="$assessment->reflection ? 'success' : 'neutral'">{{ $assessment->reflection ? 'Sudah direfleksikan' : 'Belum direfleksikan' }}</x-badge>
-                        <x-button :href="route('assessments.show', $assessment)" variant="secondary" size="sm">Lihat hasil<span class="sr-only"> asesmen {{ $assessment->created_at->translatedFormat('d F Y') }}</span></x-button>
+                        <x-button :href="route('assessments.show', $assessment)" variant="secondary" size="sm" :data-voice-key="$loop->first ? '8' : null">Lihat hasil<span class="sr-only"> asesmen {{ $assessment->created_at->translatedFormat('d F Y') }}</span></x-button>
                     </li>
                 @endforeach
             </ul>

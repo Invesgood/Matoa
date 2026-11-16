@@ -48,7 +48,7 @@ if (canSpeak) {
  *
  * @param {string} text
  * @param {{ element?: HTMLElement|null, interrupt?: boolean }} options
- * @returns {Promise<'done'|'blocked'|'unsupported'>}
+ * @returns {Promise<'done'|'blocked'|'interrupted'|'unsupported'>}
  */
 export function speak(text, { element = null, interrupt = true } = {}) {
     if (!canSpeak) {
@@ -61,9 +61,16 @@ export function speak(text, { element = null, interrupt = true } = {}) {
         return Promise.resolve('done');
     }
 
+    // Chrome drops an utterance queued right after cancel(), so wait a moment when
+    // something was still being spoken.
+    const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+
     if (interrupt) {
         stopSpeaking();
     }
+
+    // Chrome can leave the synthesiser paused after a while; resume() wakes it up.
+    window.speechSynthesis.resume();
 
     return new Promise((resolve) => {
         // Long texts are split into sentences; Chrome stops very long utterances part-way.
@@ -87,13 +94,24 @@ export function speak(text, { element = null, interrupt = true } = {}) {
             utterance.onend = next;
             utterance.onerror = (event) => {
                 setHighlight(null);
-                resolve(event.error === 'not-allowed' ? 'blocked' : 'done');
+
+                if (event.error === 'not-allowed') {
+                    resolve('blocked');
+                } else if (event.error === 'interrupted' || event.error === 'canceled') {
+                    resolve('interrupted');
+                } else {
+                    resolve('done');
+                }
             };
 
             window.speechSynthesis.speak(utterance);
         };
 
-        next();
+        if (interrupt && wasBusy) {
+            window.setTimeout(next, 120);
+        } else {
+            next();
+        }
     });
 }
 
@@ -203,4 +221,26 @@ export function announce(message) {
             region.textContent = message;
         }, 50);
     }
+}
+
+/**
+ * Call `callback` when the Ctrl key is pressed and released on its own (not as part of a
+ * shortcut such as Ctrl+C). Used everywhere in voice mode as "repeat the instructions".
+ *
+ * @param {EventTarget} target
+ * @param {() => void} callback
+ */
+export function onCtrlAlone(target, callback) {
+    let alone = false;
+
+    target.addEventListener('keydown', (event) => {
+        alone = event.key === 'Control' && !event.shiftKey && !event.altKey && !event.metaKey;
+    }, true);
+
+    target.addEventListener('keyup', (event) => {
+        if (event.key === 'Control' && alone) {
+            alone = false;
+            callback(event);
+        }
+    }, true);
 }

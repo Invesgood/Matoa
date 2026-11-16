@@ -33,6 +33,12 @@
         {{-- Accessibility bar: always first, so screen reader and keyboard users reach it immediately. --}}
         <section aria-label="Alat aksesibilitas" class="no-print bg-brand-strong text-white high-contrast:border-b high-contrast:border-line" data-no-read>
             <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 text-sm">
+                @guest
+                    <button type="button" data-voice-guide-start data-requires-speech
+                        class="inline-flex min-h-9 items-center gap-2 rounded-lg bg-white px-3 font-bold text-brand-strong hover:bg-brand-soft">
+                        <x-icon name="volume" class="size-4" /> Aktifkan mode suara
+                    </button>
+                @endguest
                 <button type="button" data-a11y-read-page data-requires-speech class="inline-flex min-h-9 items-center gap-2 rounded-lg px-3 font-semibold hover:bg-white/15">
                     <x-icon name="volume" class="size-4" /> Bacakan halaman
                     <kbd class="hidden rounded bg-white/15 px-1.5 text-xs font-medium lg:inline">Alt+Shift+B</kbd>
@@ -114,30 +120,30 @@
                             <div>
                                 <p class="px-3 text-xs font-bold tracking-wider text-muted uppercase">Eksplorasi</p>
                                 <ul class="mt-2 space-y-1">
-                                    <x-nav-link :href="route('dashboard')" icon="home" voice="dashboard" :active="request()->routeIs('dashboard')">Dasbor</x-nav-link>
+                                    <x-nav-link :href="route('dashboard')" icon="home" voice="dashboard" voice-key="0" :active="request()->routeIs('dashboard')">Dasbor</x-nav-link>
                                     @if ($user->isStudent())
-                                        <x-nav-link :href="route('assessments.index')" icon="clipboard-check" voice="assessments" :active="request()->routeIs('assessments.*')">Asesmen Minat</x-nav-link>
-                                        <x-nav-link :href="route('consultation.index')" icon="message" voice="consultation" :active="request()->routeIs('consultation.*')">Konsultasi AI</x-nav-link>
+                                        <x-nav-link :href="route('assessments.index')" icon="clipboard-check" voice="assessments" voice-key="1" :active="request()->routeIs('assessments.*')">Asesmen Minat</x-nav-link>
+                                        <x-nav-link :href="route('consultation.index')" icon="message" voice="consultation" voice-key="2" :active="request()->routeIs('consultation.*')">Konsultasi AI</x-nav-link>
                                     @endif
-                                    <x-nav-link :href="route('careers.index')" icon="book" voice="careers" :active="request()->routeIs('careers.index', 'careers.show')">Informasi Karier</x-nav-link>
-                                    <x-nav-link :href="route('careers.compare')" icon="columns" voice="compare" :active="request()->routeIs('careers.compare')">Bandingkan Jurusan</x-nav-link>
+                                    <x-nav-link :href="route('careers.index')" icon="book" voice="careers" :voice-key="$user->isStudent() ? '3' : '5'" :active="request()->routeIs('careers.index', 'careers.show')">Informasi Karier</x-nav-link>
+                                    <x-nav-link :href="route('careers.compare')" icon="columns" voice="compare" voice-key="6" :active="request()->routeIs('careers.compare')">Bandingkan Jurusan</x-nav-link>
                                 </ul>
                             </div>
                             <div>
                                 <p class="px-3 text-xs font-bold tracking-wider text-muted uppercase">Bimbingan</p>
                                 <ul class="mt-2 space-y-1">
-                                    <x-nav-link :href="route('referrals.index')" icon="users" voice="referrals" :active="request()->routeIs('referrals.*')">Rujukan Guru BK</x-nav-link>
-                                    <x-nav-link :href="route('schedule.index')" icon="calendar" voice="schedule" :active="request()->routeIs('schedule.*')">Jadwal Bimbingan</x-nav-link>
+                                    <x-nav-link :href="route('referrals.index')" icon="users" voice="referrals" :voice-key="$user->isStudent() ? '5' : '1'" :active="request()->routeIs('referrals.*')">Rujukan Guru BK</x-nav-link>
+                                    <x-nav-link :href="route('schedule.index')" icon="calendar" voice="schedule" :voice-key="$user->isStudent() ? '4' : '2'" :active="request()->routeIs('schedule.*')">Jadwal Bimbingan</x-nav-link>
                                     @if ($user->isCounselor())
-                                        <x-nav-link :href="route('service-plans.index')" icon="file-text" voice="service-plans" :active="request()->routeIs('service-plans.*')">Penyusunan RPL</x-nav-link>
-                                        <x-nav-link :href="route('reports.index')" icon="chart" voice="reports" :active="request()->routeIs('reports.*')">Laporan</x-nav-link>
+                                        <x-nav-link :href="route('service-plans.index')" icon="file-text" voice="service-plans" voice-key="3" :active="request()->routeIs('service-plans.*')">Penyusunan RPL</x-nav-link>
+                                        <x-nav-link :href="route('reports.index')" icon="chart" voice="reports" voice-key="4" :active="request()->routeIs('reports.*')">Laporan</x-nav-link>
                                     @endif
                                 </ul>
                             </div>
                             <div>
                                 <p class="px-3 text-xs font-bold tracking-wider text-muted uppercase">Bantuan</p>
                                 <ul class="mt-2 space-y-1">
-                                    <x-nav-link :href="route('accessibility')" icon="accessibility" voice="accessibility" :active="request()->routeIs('accessibility')">Panduan Suara</x-nav-link>
+                                    <x-nav-link :href="route('accessibility')" icon="accessibility" voice="accessibility" voice-key="7" :active="request()->routeIs('accessibility')">Panduan Suara</x-nav-link>
                                 </ul>
                             </div>
                         </nav>
@@ -192,6 +198,8 @@
             <footer class="no-print border-t border-line py-8 text-center text-sm text-muted" data-no-read>
                 Matoa adalah alat pendukung layanan BK bidang karier, bukan penentu jurusan.
             </footer>
+
+            @include('partials.voice-guide')
         @endauth
     </body>
 </html>

@@ -8,6 +8,13 @@
 @endphp
 
 <x-layouts.app title="Konsultasi AI">
+    <p class="sr-only" data-voice-guide data-no-read>
+        Halaman konsultasi AI. Kursor sudah berada di kotak pertanyaan.
+        Ketikkan pertanyaanmu tentang jurusan atau karier, lalu tekan Enter. Jawaban Matoa akan dibacakan.
+        Untuk bertanya dengan suara, tekan Alt Shift V lalu ucapkan tanya, diikuti pertanyaanmu.
+        Tekan Ctrl kapan saja untuk mengulang panduan ini. Untuk kembali ke dasbor, tekan Tab sampai keluar dari kotak pertanyaan, lalu tekan 0.
+    </p>
+
     <x-page-header eyebrow="Konsultasi AI" title="Ngobrol soal karier dengan Matoa"
         description="Ketik atau ucapkan pertanyaanmu. Matoa memberi gambaran dan alternatif, bukan keputusan. Untuk hal pribadi atau keputusan penting, hubungi guru BK."
         readTarget="#percakapan">
@@ -62,7 +69,7 @@
                 <p data-chat-error role="alert" class="mb-3 flex items-center gap-2 rounded-xl bg-danger-soft px-4 py-2 font-semibold text-danger" hidden></p>
                 <label for="chat-message" class="sr-only">Pertanyaanmu</label>
                 <div class="flex items-end gap-2 rounded-2xl border-2 border-line bg-card p-2 transition-colors focus-within:border-brand">
-                    <textarea id="chat-message" name="message" rows="2" maxlength="2000" aria-describedby="chat-hint"
+                    <textarea id="chat-message" name="message" data-voice-focus rows="2" maxlength="2000" aria-describedby="chat-hint"
                         class="max-h-48 min-h-12 flex-1 resize-none bg-transparent px-2 py-2 focus:outline-none" placeholder="Tulis pertanyaanmu di sini..."></textarea>
                     <button type="button" data-chat-mic data-requires-listen aria-pressed="false"
                         class="grid size-12 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent transition-colors hover:bg-accent hover:text-white aria-pressed:bg-accent aria-pressed:text-white">
