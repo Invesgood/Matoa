@@ -24,6 +24,7 @@ class DashboardController extends Controller
                     ->get(),
                 'pendingCount' => (clone $ownReferrals)->where('status', 'menunggu')->count(),
                 'scheduledCount' => (clone $ownReferrals)->where('status', 'dijadwalkan')->count(),
+                'completedCount' => (clone $ownReferrals)->where('status', 'selesai')->count(),
                 'servicePlanCount' => $user->servicePlans()->count(),
             ]);
         }

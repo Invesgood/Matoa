@@ -1,7 +1,7 @@
 <x-layouts.app title="Dasbor Guru BK">
     <p class="sr-only" data-voice-guide data-no-read>
-        Anda berada di dasbor guru BK Matoa, {{ auth()->user()->name }}.
-        Ada {{ $pendingCount }} rujukan menunggu tanggapan dan {{ $scheduledCount }} pertemuan terjadwal.
+        Anda berada di dasbor guru BK Nexa, {{ auth()->user()->name }}.
+        Ada {{ $pendingCount }} rujukan menunggu tanggapan, {{ $scheduledCount }} pertemuan terjadwal, dan {{ $completedCount }} rujukan sudah selesai.
         Pilih menu dengan menekan angka.
         Tekan 1 untuk rujukan dari siswa.
         Tekan 2 untuk jadwal bimbingan.
@@ -14,7 +14,7 @@
     </p>
 
     <x-page-header eyebrow="Dasbor guru BK" :title="'Selamat datang, '.auth()->user()->name"
-        description="Pantau rujukan dari siswa yang memilih Anda dan siapkan layanan karier dengan bantuan Matoa." />
+        description="Pantau rujukan dari siswa yang memilih Anda dan siapkan layanan karier dengan bantuan Nexa." />
 
     <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <x-card>
@@ -35,15 +35,20 @@
         </x-card>
         <x-card>
             <div class="flex items-center gap-3">
+                <span class="grid size-12 place-items-center rounded-xl bg-success-soft text-success"><x-icon name="check" class="size-6" /></span>
+                <h2 class="font-bold">Rujukan selesai</h2>
+            </div>
+            <p class="mt-4 text-5xl font-extrabold">{{ $completedCount }}</p>
+            <x-button :href="route('referrals.index', ['status' => 'selesai'])" variant="soft" size="sm" class="mt-4">Lihat yang selesai</x-button>
+        </x-card>
+        <x-card>
+            <div class="flex items-center gap-3">
                 <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand"><x-icon name="file-text" class="size-6" /></span>
                 <h2 class="font-bold">RPL yang Anda susun</h2>
             </div>
             <p class="mt-4 text-5xl font-extrabold">{{ $servicePlanCount }}</p>
             <x-button :href="route('service-plans.create')" variant="soft" size="sm" icon="plus" class="mt-4">Buat draf RPL</x-button>
         </x-card>
-        <x-feature-card icon="book" title="Informasi karier" :href="route('careers.index')">
-            Tinjau informasi jurusan yang dibaca siswa beserta sumber dan tanggal pembaruannya.
-        </x-feature-card>
     </div>
 
     <x-card class="mt-6" aria-labelledby="terbaru-heading">
@@ -65,4 +70,10 @@
             <x-button :href="route('referrals.index', ['status' => 'menunggu'])" variant="secondary" size="sm" icon="arrow-right" class="mt-2">Lihat semua</x-button>
         @endif
     </x-card>
+
+    <div class="mt-6">
+        <x-feature-card icon="book" title="Informasi karier" :href="route('careers.index')">
+            Tinjau informasi jurusan yang dibaca siswa beserta sumber dan tanggal pembaruannya.
+        </x-feature-card>
+    </div>
 </x-layouts.app>

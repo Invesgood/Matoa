@@ -1,6 +1,6 @@
 <x-layouts.app title="Panduan Fitur Suara">
     <x-page-header eyebrow="Aksesibilitas" title="Panduan fitur suara"
-        description="Matoa dirancang agar dapat digunakan oleh siswa tunanetra dan siswa dengan hambatan penglihatan, baik dengan pembaca layar maupun dengan fitur suara bawaan." />
+        description="Nexa dirancang agar dapat digunakan oleh siswa tunanetra dan siswa dengan hambatan penglihatan, baik dengan pembaca layar maupun dengan fitur suara bawaan." />
 
     <section class="mb-5 rounded-2xl border border-accent/30 bg-accent-soft p-6" aria-labelledby="mode-suara-heading">
         <div class="flex items-center gap-3">
@@ -9,8 +9,8 @@
         </div>
         <ol class="mt-4 space-y-2">
             <li>1. Di halaman depan, tekan tombol <strong>Aktifkan mode suara</strong>. Tombol ini juga yang pertama di bagian atas setiap halaman.</li>
-            <li>2. Matoa akan berbicara: tekan <strong>1</strong> untuk membuat akun, <strong>2</strong> untuk masuk, <strong>3</strong> untuk bantuan.</li>
-            <li>3. Matoa menanyakan nama, email, dan kata sandi satu per satu. Cukup ketik jawabannya, lalu tekan <strong>Enter</strong>. Tekan <strong>Escape</strong> untuk kembali ke menu.</li>
+            <li>2. Nexa akan berbicara: tekan <strong>1</strong> untuk membuat akun, <strong>2</strong> untuk masuk, <strong>3</strong> untuk bantuan.</li>
+            <li>3. Nexa menanyakan nama, email, dan kata sandi satu per satu. Cukup ketik jawabannya, lalu tekan <strong>Enter</strong>. Tekan <strong>Escape</strong> untuk kembali ke menu.</li>
             <li>4. Setelah masuk, setiap kali halaman baru terbuka, tekan tombol <strong>Ctrl</strong> untuk mendengarkan panduan halaman itu.</li>
             <li>5. Pilih menu dengan menekan <strong>angka</strong>. Tekan <strong>0</strong> untuk kembali ke dasbor.</li>
             <li>6. <strong>Lupa instruksinya?</strong> Tekan <strong>Ctrl</strong> kapan saja, juga saat sedang mengetik, untuk mengulang instruksi.</li>
@@ -26,8 +26,8 @@
             <ol class="mt-4 space-y-3">
                 @foreach ([
                     'Gunakan Google Chrome atau Microsoft Edge terbaru agar fitur suara berfungsi penuh.',
-                    'Buka "Tampilan & suara" di bagian paling atas, lalu aktifkan "Bacakan otomatis". Judul halaman, pesan penting, dan jawaban Matoa akan dibacakan.',
-                    'Izinkan akses mikrofon saat browser meminta, agar kamu bisa berbicara kepada Matoa.',
+                    'Sebelum masuk, tekan "Aktifkan mode suara". Setelah masuk, mode suara bisa dinyalakan atau dimatikan di "Tampilan & suara" pada tombol "Mode suara". Panduan halaman, pesan penting, dan jawaban Nexa akan dibacakan.',
+                    'Izinkan akses mikrofon saat browser meminta, agar kamu bisa berbicara kepada Nexa.',
                     'Tautan pertama di setiap halaman adalah "Lewati ke konten utama" untuk langsung menuju isi halaman.',
                 ] as $step)
                     <li class="flex gap-3">
@@ -38,7 +38,7 @@
             </ol>
         </x-card>
 
-        <x-card aria-labelledby="pintasan-heading">
+        <x-card aria-labelledby="pintasan-heading" class="pointer-coarse:hidden">
             <div class="flex items-center gap-3">
                 <span class="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand"><x-icon name="keyboard" /></span>
                 <h2 id="pintasan-heading" class="text-xl font-bold">Pintasan keyboard</h2>
@@ -88,9 +88,9 @@
             <ul class="mt-4 space-y-2">
                 @foreach ([
                     'Halaman disusun dengan judul, landmark navigasi, dan label formulir yang jelas, sehingga dapat dijelajahi dengan NVDA, JAWS, TalkBack, atau VoiceOver.',
-                    'Jawaban Matoa diumumkan otomatis oleh pembaca layar melalui area percakapan.',
+                    'Jawaban Nexa diumumkan otomatis oleh pembaca layar melalui area percakapan.',
                     'Tampilan bisa diperbesar hingga 175% dan diubah ke mode kontras tinggi.',
-                    'Jika kamu sudah memakai pembaca layar, "Bacakan otomatis" tidak wajib diaktifkan agar suaranya tidak bertumpuk.',
+                    'Jika kamu sudah memakai pembaca layar, "Mode suara" tidak wajib diaktifkan agar suaranya tidak bertumpuk.',
                 ] as $point)
                     <li class="flex gap-2"><x-icon name="check" class="mt-1 size-4 text-brand" />{{ $point }}</li>
                 @endforeach

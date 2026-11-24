@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'topic', 'service_type', 'class_level', 'duration_minutes', 'method', 'notes', 'content'])]
+#[Fillable(['user_id', 'school_name', 'topic', 'service_type', 'class_level', 'duration_minutes', 'method', 'notes', 'content'])]
 class ServicePlan extends Model
 {
     /** @use HasFactory<ServicePlanFactory> */

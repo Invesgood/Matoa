@@ -12,24 +12,25 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database. Safe to run more than once.
+     *
+     * Careers are always seeded. Demo accounts (password "password") are only created outside
+     * production; on a server, create guru BK accounts with `php artisan nexa:guru-baru`.
+     * No factories are used here, so seeding also works in the production image (no Faker).
      */
     public function run(): void
     {
-        User::firstOrCreate(
-            ['email' => 'gurubk@matoa.test'],
-            User::factory()->counselor()->raw(['name' => 'Ibu Guru BK', 'email' => 'gurubk@matoa.test']),
-        );
-
-        User::firstOrCreate(
-            ['email' => 'gurubk2@matoa.test'],
-            User::factory()->counselor()->raw(['name' => 'Bapak Guru BK', 'email' => 'gurubk2@matoa.test']),
-        );
-
-        User::firstOrCreate(
-            ['email' => 'siswa@matoa.test'],
-            User::factory()->raw(['name' => 'Siswa Demo', 'email' => 'siswa@matoa.test', 'class_name' => 'XII IPA 1']),
-        );
-
         $this->call(CareerSeeder::class);
+
+        if (app()->isProduction()) {
+            return;
+        }
+
+        foreach ([
+            ['name' => 'Ibu Guru BK', 'email' => 'gurubk@matoa.test', 'role' => User::ROLE_COUNSELOR, 'class_name' => null],
+            ['name' => 'Bapak Guru BK', 'email' => 'gurubk2@matoa.test', 'role' => User::ROLE_COUNSELOR, 'class_name' => null],
+            ['name' => 'Siswa Demo', 'email' => 'siswa@matoa.test', 'role' => User::ROLE_STUDENT, 'class_name' => 'XII IPA 1'],
+        ] as $account) {
+            User::firstOrCreate(['email' => $account['email']], [...$account, 'password' => 'password']);
+        }
     }
 }

@@ -2,6 +2,7 @@ import {
     announce,
     canListen,
     canSpeak,
+    isTouchDevice,
     listenErrorMessage,
     listenOnce,
     onCtrlAlone,
@@ -10,6 +11,7 @@ import {
     settings,
     speak,
     stopSpeaking,
+    vibrate,
 } from './speech';
 
 /**
@@ -26,12 +28,30 @@ const NAV_COMMANDS = [
     { keywords: ['laporan', 'rekap', 'report'], target: 'reports' },
     { keywords: ['jadwal', 'agenda', 'kalender'], target: 'schedule' },
     { keywords: ['aksesibilitas', 'panduan suara'], target: 'accessibility' },
+    { keywords: ['daftar siswa', 'daftar akun', 'daftar', 'buat akun', 'akun baru', 'registrasi', 'register', 'sign up'], target: 'register' },
     { keywords: ['masuk', 'login'], target: 'login' },
 ];
 
-const HELP_TEXT =
-    'Perintah suara yang bisa kamu ucapkan: bacakan halaman, berhenti, dasbor, asesmen, konsultasi, informasi karier, bandingkan jurusan, rujukan guru BK, perbesar teks, perkecil teks, kontras tinggi, dan bantuan. ' +
-    'Pintasan keyboard: Alt Shift B untuk membacakan halaman, Alt Shift S untuk berhenti, dan Alt Shift V untuk perintah suara.';
+const HELP_TEXT = isTouchDevice
+    ? 'Ketuk tombol Bicara di bagian bawah layar, lalu ucapkan salah satu perintah: dasbor, asesmen, konsultasi, informasi karier, jadwal, rujukan guru BK, bandingkan jurusan, bacakan halaman, berhenti, perbesar teks, tampilan dan suara, atau bantuan.'
+    : 'Perintah suara yang bisa kamu ucapkan: bacakan halaman, berhenti, daftar siswa, masuk, dasbor, asesmen, konsultasi, informasi karier, bandingkan jurusan, rujukan guru BK, perbesar teks, perkecil teks, kontras tinggi, buka tampilan dan suara, nyalakan atau matikan mode suara, dan bantuan. ' +
+      'Pintasan keyboard: Alt Shift B untuk membacakan halaman, Alt Shift S untuk berhenti, dan Alt Shift V untuk perintah suara.';
+
+/**
+ * Feedback for something the visitor asked for. On phones the screen reader reads it from the
+ * live region (so there are never two voices); elsewhere Nexa speaks it.
+ *
+ * @returns {Promise<unknown>}
+ */
+function respond(text) {
+    if (isTouchDevice) {
+        announce(text);
+
+        return new Promise((resolve) => window.setTimeout(resolve, 1200));
+    }
+
+    return speak(text);
+}
 
 export function initAccessibility() {
     applyVisualSettings();
@@ -39,7 +59,50 @@ export function initAccessibility() {
     bindReadButtons();
     bindShortcuts();
     bindNumberKeys();
+    adaptForTouch();
+    turnOffVoiceModeOnPlainSignIn();
     readOnLoadInVoiceMode();
+}
+
+/**
+ * Voice mode stays on in this browser once it was switched on (it is saved). Signing in with the
+ * normal form instead of the voice-guided pop-up means the visitor does not want the voice
+ * guidance, so it is switched off; it can be switched on again with "Mode suara" in the "Tampilan & suara" panel.
+ */
+function turnOffVoiceModeOnPlainSignIn() {
+    document.querySelectorAll('[data-plain-sign-in]').forEach((form) => {
+        form.addEventListener('submit', () => {
+            settings.voiceMode = false;
+            saveSettings();
+        });
+    });
+}
+
+/**
+ * Phones: hide the keyboard-based page guides from screen readers (they talk about number keys and
+ * Ctrl), and show the large "Bicara" button for spoken navigation while voice mode is on.
+ */
+function adaptForTouch() {
+    if (!isTouchDevice) {
+        return;
+    }
+
+    document.querySelectorAll('[data-voice-guide]').forEach((guide) => guide.setAttribute('hidden', ''));
+    document.querySelectorAll('[aria-keyshortcuts]').forEach((link) => link.removeAttribute('aria-keyshortcuts'));
+    document.querySelector('[data-voice-fab]')?.addEventListener('click', runVoiceCommand);
+    updateVoiceButton();
+}
+
+function updateVoiceButton() {
+    const button = document.querySelector('[data-voice-fab]');
+
+    if (!button || !isTouchDevice) {
+        return;
+    }
+
+    const show = Boolean(settings.voiceMode) && canListen;
+    button.hidden = !show;
+    document.body.classList.toggle('pb-28', show);
 }
 
 function applyVisualSettings() {
@@ -49,6 +112,12 @@ function applyVisualSettings() {
     document.querySelectorAll('[data-a11y-toggle]').forEach((button) => {
         button.setAttribute('aria-pressed', String(Boolean(settings[button.dataset.a11yToggle])));
     });
+
+    const voiceModeState = document.querySelector('[data-voice-mode-state]');
+
+    if (voiceModeState) {
+        voiceModeState.textContent = settings.voiceMode ? 'Aktif' : 'Nonaktif';
+    }
 
     const fontValue = document.querySelector('[data-a11y-font-value]');
 
@@ -78,10 +147,18 @@ function toggleSetting(name) {
     const labels = { highContrast: 'Kontras tinggi', voiceMode: 'Mode suara' };
     const message = `${labels[name]} ${settings[name] ? 'aktif' : 'nonaktif'}.`;
 
+    updateVoiceButton();
+
+    if (name === 'voiceMode' && settings.voiceMode && isTouchDevice) {
+        announce(`${message} Tombol Bicara muncul di bagian bawah layar. Ketuk, lalu ucapkan nama menu.`);
+
+        return;
+    }
+
     announce(message);
 
     if (name === 'voiceMode' && settings.voiceMode) {
-        speak(`${message} Jawaban Matoa dan pesan penting akan dibacakan otomatis. Ucapkan bantuan setelah menekan tombol perintah suara untuk daftar perintah.`);
+        speak(`${message} Jawaban Nexa dan pesan penting akan dibacakan otomatis. Ucapkan bantuan setelah menekan tombol perintah suara untuk daftar perintah.`);
     }
 }
 
@@ -205,7 +282,7 @@ function speakPageGuide() {
  * tells them) or tap. Guest pages are handled by the voice-guided pop-up instead.
  */
 function readOnLoadInVoiceMode() {
-    if (!settings.voiceMode || !canSpeak || document.querySelector('[data-voice-guide-dialog]')) {
+    if (!settings.voiceMode || !canSpeak || isTouchDevice || document.querySelector('[data-voice-guide-dialog]')) {
         return;
     }
 
@@ -275,7 +352,10 @@ export async function runVoiceCommand() {
     if (!canListen) {
         const message = listenErrorMessage(new Error('unsupported'));
         announce(message);
-        speak(message);
+
+        if (!isTouchDevice) {
+            speak(message);
+        }
 
         return;
     }
@@ -288,27 +368,48 @@ export async function runVoiceCommand() {
     };
 
     setStatus('Mendengarkan perintah...');
-    announce('Mendengarkan perintah. Silakan bicara.');
+
+    // On phones a spoken cue would be picked up by the microphone, so vibrate instead.
+    if (isTouchDevice) {
+        vibrate();
+        setFabListening(true);
+    } else {
+        announce('Mendengarkan perintah. Silakan bicara.');
+    }
 
     let heard;
 
     try {
         heard = await listenOnce();
     } catch (error) {
+        setFabListening(false);
         const message = listenErrorMessage(error);
         setStatus(message);
-        speak(message);
+        respond(message);
 
         return;
     }
 
+    setFabListening(false);
     setStatus(heard ? `Perintah: "${heard}"` : '');
     handleCommand(heard);
 }
 
+function setFabListening(listening) {
+    const button = document.querySelector('[data-voice-fab]');
+    const label = button?.querySelector('[data-voice-fab-label]');
+
+    if (!button || !label) {
+        return;
+    }
+
+    button.setAttribute('aria-pressed', String(listening));
+    label.textContent = listening ? 'Mendengarkan...' : 'Bicara';
+}
+
 function handleCommand(heard) {
     if (!heard) {
-        speak('Perintah tidak terdengar. Coba lagi.');
+        respond('Perintah tidak terdengar. Coba lagi.');
 
         return;
     }
@@ -320,7 +421,7 @@ function handleCommand(heard) {
     }
 
     if (heard.includes('bantuan') || heard.includes('tolong') || heard.includes('perintah apa')) {
-        speak(HELP_TEXT);
+        respond(HELP_TEXT);
 
         return;
     }
@@ -333,21 +434,64 @@ function handleCommand(heard) {
 
     if (heard.includes('perbesar') || heard.includes('besarkan')) {
         changeFontScale(0.125);
-        speak('Teks diperbesar.');
+        respond('Teks diperbesar.');
 
         return;
     }
 
     if (heard.includes('perkecil') || heard.includes('kecilkan')) {
         changeFontScale(-0.125);
-        speak('Teks diperkecil.');
+        respond('Teks diperkecil.');
+
+        return;
+    }
+
+    // "buka tampilan dan suara", "pengaturan", "kecepatan suara", "tutup tampilan"
+    if (/tampilan|pengaturan|setelan|kecepatan suara|ukuran teks/.test(heard)) {
+        const button = document.querySelector('[data-disclosure="a11y-panel"]');
+        const open = !/tutup|sembunyi/.test(heard);
+
+        if (button && (button.getAttribute('aria-expanded') === 'true') !== open) {
+            button.click();
+        }
+
+        if (open) {
+            document.querySelector('#a11y-panel button, #a11y-panel select')?.focus();
+        }
+
+        respond(open ? 'Panel tampilan dan suara dibuka. Di sini ada kontras tinggi, ukuran teks, dan kecepatan suara.' : 'Panel tampilan dan suara ditutup.');
+
+        return;
+    }
+
+    // "nyalakan mode suara" / "matikan mode suara" (only after signing in; guests use the pop-up).
+    if (heard.includes('mode suara')) {
+        const turnOn = !/matikan|nonaktif|mati/.test(heard);
+
+        if (!document.querySelector('[data-a11y-toggle="voiceMode"]')) {
+            if (turnOn) {
+                document.querySelector('[data-voice-guide-start]')?.click();
+            } else {
+                settings.voiceMode = false;
+                saveSettings();
+                respond('Mode suara nonaktif.');
+            }
+
+            return;
+        }
+
+        if (Boolean(settings.voiceMode) !== turnOn) {
+            toggleSetting('voiceMode');
+        } else {
+            respond(`Mode suara sudah ${turnOn ? 'aktif' : 'nonaktif'}.`);
+        }
 
         return;
     }
 
     if (heard.includes('kontras')) {
         toggleSetting('highContrast');
-        speak(`Kontras tinggi ${settings.highContrast ? 'aktif' : 'nonaktif'}.`);
+        respond(`Kontras tinggi ${settings.highContrast ? 'aktif' : 'nonaktif'}.`);
 
         return;
     }
@@ -356,7 +500,7 @@ function handleCommand(heard) {
     const link = command ? document.querySelector(`[data-voice-nav="${command.target}"]`) : null;
 
     if (link) {
-        speak(`Membuka ${link.textContent.trim()}.`).then(() => {
+        respond(`Membuka ${link.textContent.replace(/\s+\d\s*$/, '').trim()}.`).then(() => {
             window.location.href = link.href;
         });
 
@@ -367,6 +511,6 @@ function handleCommand(heard) {
     const handled = !document.dispatchEvent(new CustomEvent('matoa:voice-command', { detail: heard, cancelable: true }));
 
     if (!handled) {
-        speak(`Maaf, perintah "${heard}" tidak dikenali. Ucapkan bantuan untuk daftar perintah.`);
+        respond(`Maaf, perintah "${heard}" tidak dikenali. Ucapkan bantuan untuk daftar perintah.`);
     }
 }

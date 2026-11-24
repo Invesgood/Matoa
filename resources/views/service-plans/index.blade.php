@@ -6,7 +6,7 @@
 
     @if ($servicePlans->isEmpty())
         <x-empty-state icon="file-text" title="Belum ada RPL">
-            Isi topik, kelas, dan waktu, lalu Matoa menyusun draf lengkapnya dalam hitungan detik.
+            Isi topik, kelas, dan waktu, lalu Nexa menyusun draf lengkapnya dalam hitungan detik.
             <x-slot:action><x-button :href="route('service-plans.create')" icon="plus">Buat draf pertama</x-button></x-slot:action>
         </x-empty-state>
     @else

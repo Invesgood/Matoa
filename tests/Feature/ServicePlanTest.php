@@ -20,9 +20,10 @@ class ServicePlanTest extends TestCase
     private function validInput(): array
     {
         return [
+            'school_name' => 'SMA Negeri 1 Bandung',
             'topic' => 'Mengenal jurusan kuliah',
             'service_type' => 'informasi',
-            'class_level' => 'Fase F, kelas XII',
+            'class_level' => 'XII',
             'duration_minutes' => 45,
             'method' => 'Diskusi kelompok',
         ];
@@ -42,6 +43,30 @@ class ServicePlanTest extends TestCase
         $response->assertRedirect(route('service-plans.show', $plan));
 
         $this->get(route('service-plans.show', $plan))->assertOk()->assertSee('<h2>Tujuan Layanan</h2>', false);
+    }
+
+    public function test_school_name_is_sent_to_the_ai_and_prefilled_next_time(): void
+    {
+        $this->mock(CareerAssistant::class, function (MockInterface $mock) {
+            $mock->shouldReceive('draftServicePlan')
+                ->once()
+                ->withArgs(fn (array $plan): bool => $plan['school_name'] === 'SMA Negeri 1 Bandung')
+                ->andReturn('# RPL');
+        });
+
+        $counselor = User::factory()->counselor()->create();
+
+        $this->actingAs($counselor)->post('/rpl', $this->validInput());
+
+        $this->assertSame('SMA Negeri 1 Bandung', $counselor->servicePlans()->sole()->school_name);
+        $this->get('/rpl/buat')->assertSee('value="SMA Negeri 1 Bandung"', false);
+    }
+
+    public function test_rpl_requires_the_school_name(): void
+    {
+        $this->actingAs(User::factory()->counselor()->create())
+            ->post('/rpl', [...$this->validInput(), 'school_name' => ''])
+            ->assertSessionHasErrors('school_name');
     }
 
     public function test_ai_failure_keeps_the_form_input(): void

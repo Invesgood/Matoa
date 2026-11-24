@@ -7,7 +7,7 @@
         ['icon' => 'book', 'title' => 'Jelajahi dan bandingkan jurusan', 'done' => false,
             'text' => 'Baca informasi jurusan beserta sumbernya, lalu bandingkan tanpa peringkat.',
             'href' => route('careers.index'), 'cta' => 'Informasi karier'],
-        ['icon' => 'message', 'title' => 'Tanya Matoa', 'done' => false,
+        ['icon' => 'message', 'title' => 'Tanya Nexa', 'done' => false,
             'text' => 'Ketik atau ucapkan pertanyaanmu tentang jurusan dan karier.',
             'href' => route('consultation.index'), 'cta' => 'Mulai konsultasi'],
         ['icon' => 'users', 'title' => 'Refleksi dan diskusi dengan guru BK', 'done' => (bool) $latestAssessment?->reflection,
@@ -18,7 +18,7 @@
 
 <x-layouts.app title="Dasbor">
     <p class="sr-only" data-voice-guide data-no-read>
-        Kamu berada di dasbor Matoa, {{ auth()->user()->name }}.
+        Kamu berada di dasbor Nexa, {{ auth()->user()->name }}.
         @if ($latestAssessment)
             Hasil asesmen minat terakhirmu: {{ implode(', ', \App\Support\RiasecAssessment::labelsFor($latestAssessment->top_codes)) }}.
         @else
@@ -39,7 +39,7 @@
     </p>
 
     <x-page-header eyebrow="Dasbor siswa" :title="'Halo, '.auth()->user()->name.'!'"
-        description="Mau mulai dari mana hari ini? Ingat, Matoa membantu kamu berpikir. Keputusan tetap milikmu bersama guru BK dan orang tua." />
+        description="Mau mulai dari mana hari ini? Ingat, Nexa membantu kamu berpikir. Keputusan tetap milikmu bersama guru BK dan orang tua." />
 
     <div class="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <x-card aria-labelledby="langkah-heading">
@@ -110,7 +110,7 @@
             <div class="rounded-2xl bg-brand-strong p-6 text-white">
                 <x-icon name="accessibility" class="size-8" />
                 <h2 class="mt-3 text-lg font-bold">Lebih nyaman dengan suara?</h2>
-                <p class="mt-1 text-white/85">Buka "Tampilan &amp; suara" di bagian atas, lalu aktifkan "Bacakan otomatis".</p>
+                <p class="mt-1 text-white/85">Buka "Tampilan &amp; suara" di bagian atas, lalu nyalakan "Mode suara".</p>
                 <a href="{{ route('accessibility') }}" class="mt-4 inline-flex items-center gap-1 font-bold underline underline-offset-4">Panduan suara <x-icon name="arrow-right" class="size-4" /></a>
             </div>
         </div>

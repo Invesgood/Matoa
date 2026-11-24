@@ -13,18 +13,17 @@ use App\Models\ServicePlan;
 use App\Models\User;
 use App\Support\RiasecAssessment;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Talks to the configured AI provider (Gemini or Claude) for the Matoa features:
+ * Talks to the configured AI provider (Gemini or Claude) for the Nexa features:
  * student career chat and RPL drafting for guru BK.
  */
 class CareerAssistant
 {
     private const CHAT_SYSTEM_PROMPT = <<<'PROMPT'
-Kamu adalah Matoa, asisten informasi karier untuk siswa SMA/SMK di Indonesia. Kamu adalah alat pendukung layanan Bimbingan dan Konseling (BK) bidang karier, bukan penentu jurusan.
+Kamu adalah Nexa, asisten informasi karier untuk siswa SMA/SMK di Indonesia. Kamu adalah alat pendukung layanan Bimbingan dan Konseling (BK) bidang karier, bukan penentu jurusan.
 
 Cara kamu membantu:
 - Bantu siswa mengeksplorasi minat, jurusan kuliah, dan pilihan karier dengan bahasa Indonesia yang ramah, sederhana, dan singkat (umumnya 2-4 paragraf pendek atau daftar singkat).
@@ -40,15 +39,15 @@ PROMPT;
 Kamu membantu guru Bimbingan dan Konseling (BK) di Indonesia menyusun draf Rencana Pelaksanaan Layanan (RPL) bidang karier. Draf ini akan ditinjau dan disunting oleh guru BK sebelum digunakan.
 
 Tulis dalam bahasa Indonesia baku dan format Markdown dengan bagian berikut, sesuai praktik RPL BK di sekolah:
-1. Identitas (Satuan pendidikan diisi titik-titik, bidang layanan, komponen layanan, topik, fase/kelas, alokasi waktu, metode/teknik, media dan alat)
+1. Identitas (satuan pendidikan sesuai yang diberikan guru BK, bidang layanan, komponen layanan, topik, kelas, alokasi waktu, metode/teknik, media dan alat). Tulis kelas persis seperti yang diberikan dan jangan menambahkan fase.
 2. Tujuan Layanan (tujuan umum dan tujuan khusus, mencakup ranah pengetahuan, sikap, dan keterampilan)
 3. Materi Layanan (poin-poin pokok materi)
 4. Langkah-langkah Kegiatan (Tahap Awal/Pendahuluan, Tahap Inti, Tahap Penutup, dengan perkiraan waktu yang jumlahnya sama dengan alokasi waktu)
 5. Evaluasi (Evaluasi Proses dan Evaluasi Hasil, termasuk contoh pertanyaan refleksi siswa)
 6. Tindak Lanjut
-7. Catatan penggunaan Matoa: jelaskan singkat bagaimana siswa memakai fitur eksplorasi dan tanya jawab Matoa dalam kegiatan, bahwa AI adalah alat pendukung bukan penentu jurusan, dan bahwa hasilnya dibahas bersama guru BK.
+7. Catatan penggunaan Nexa: jelaskan singkat bagaimana siswa memakai fitur eksplorasi dan tanya jawab Nexa dalam kegiatan, bahwa AI adalah alat pendukung bukan penentu jurusan, dan bahwa hasilnya dibahas bersama guru BK.
 
-Buat kegiatan yang inklusif: sertakan penyesuaian untuk siswa berkebutuhan khusus, termasuk siswa tunanetra (materi dibacakan, fitur suara Matoa, deskripsi verbal media visual). Jangan menambahkan pengantar atau penutup di luar dokumen RPL.
+Buat kegiatan yang inklusif: sertakan penyesuaian untuk siswa berkebutuhan khusus, termasuk siswa tunanetra (materi dibacakan, fitur suara Nexa, deskripsi verbal media visual). Jangan menambahkan pengantar atau penutup di luar dokumen RPL. Jangan menulis judul dokumen di awal karena kop RPL sudah disediakan aplikasi. Tulis setiap judul bagian sebagai heading Markdown tingkat 2 di barisnya sendiri, misalnya "## 1. Identitas", lalu isinya di baris berikutnya.
 PROMPT;
 
     public function __construct(private ?Client $client = null) {}
@@ -73,15 +72,16 @@ PROMPT;
     /**
      * Draft an RPL (Rencana Pelaksanaan Layanan) for the career field.
      *
-     * @param  array{topic: string, service_type: string, class_level: string, duration_minutes: int|string, method: string, notes?: string|null}  $plan
+     * @param  array{school_name?: string|null, topic: string, service_type: string, class_level: string, duration_minutes: int|string, method: string, notes?: string|null}  $plan
      */
     public function draftServicePlan(array $plan): string
     {
         $request = implode("\n", array_filter([
             'Buatkan draf RPL bidang karier dengan rincian berikut:',
+            '- Satuan pendidikan: '.(filled($plan['school_name'] ?? null) ? $plan['school_name'] : '........'),
             '- Topik: '.$plan['topic'],
             '- Komponen layanan: '.(ServicePlan::SERVICE_TYPES[$plan['service_type']] ?? $plan['service_type']),
-            '- Fase/kelas: '.$plan['class_level'],
+            '- Kelas: '.$plan['class_level'],
             '- Alokasi waktu: '.$plan['duration_minutes'].' menit',
             '- Metode/teknik: '.$plan['method'],
             filled($plan['notes'] ?? null) ? '- Catatan tambahan dari guru BK: '.$plan['notes'] : null,
@@ -123,7 +123,7 @@ PROMPT;
 
         if ($careers->isNotEmpty()) {
             $lines[] = '';
-            $lines[] = 'Jurusan yang informasinya tersedia di menu "Informasi Karier" Matoa (nama, rumpun, kode RIASEC):';
+            $lines[] = 'Jurusan yang informasinya tersedia di menu "Informasi Karier" Nexa (nama, rumpun, kode RIASEC):';
 
             foreach ($careers as $career) {
                 $lines[] = "- {$career->name} ({$career->field}, {$career->riasec_codes})";
@@ -146,7 +146,7 @@ PROMPT;
         };
 
         if (trim($text) === '') {
-            throw new AssistantUnavailableException('Matoa tidak memberikan jawaban. Coba ulangi pertanyaanmu.');
+            throw new AssistantUnavailableException('Nexa tidak memberikan jawaban. Coba ulangi pertanyaanmu.');
         }
 
         return trim($text);
@@ -163,24 +163,48 @@ PROMPT;
             throw new AssistantUnavailableException('Layanan AI belum diaktifkan: isi GEMINI_API_KEY di file .env.');
         }
 
-        $model = config('services.gemini.model');
+        // The main model first; when it is overloaded or too slow, the lighter fallback model.
+        $models = array_values(array_unique(array_filter([
+            config('services.gemini.model'),
+            config('services.gemini.fallback_model'),
+        ])));
 
-        try {
-            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
-                ->timeout(60)
-                ->retry(2, 1500, fn (\Throwable $exception): bool => $exception instanceof RequestException && $exception->response->status() === 503, throw: false)
-                ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
-                    'systemInstruction' => ['parts' => [['text' => $system]]],
-                    'contents' => array_map(fn (array $message): array => [
-                        'role' => $message['role'] === 'assistant' ? 'model' : 'user',
-                        'parts' => [['text' => $message['content']]],
-                    ], $messages),
-                    'generationConfig' => ['maxOutputTokens' => $maxTokens],
-                ]);
-        } catch (ConnectionException $exception) {
-            Log::warning('Matoa: Gemini tidak dapat dihubungi.', ['message' => $exception->getMessage()]);
+        // PHP stops a request after 30 seconds by default, which would kill the request before
+        // the fallback model gets its turn. The main model gets 15 seconds; the fallback up to 75,
+        // because a full RPL draft is long and Google is sometimes slow to start answering.
+        set_time_limit(120);
 
-            throw new AssistantUnavailableException('Layanan AI sedang tidak dapat dihubungi. Coba lagi nanti.');
+        foreach ($models as $index => $model) {
+            $isLastModel = $index === count($models) - 1;
+
+            try {
+                $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                    ->timeout($isLastModel ? 75 : 15)
+                    ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
+                        'systemInstruction' => ['parts' => [['text' => $system]]],
+                        'contents' => array_map(fn (array $message): array => [
+                            'role' => $message['role'] === 'assistant' ? 'model' : 'user',
+                            'parts' => [['text' => $message['content']]],
+                        ], $messages),
+                        'generationConfig' => ['maxOutputTokens' => $maxTokens],
+                    ]);
+            } catch (ConnectionException $exception) {
+                Log::warning('Nexa: Gemini tidak dapat dihubungi.', ['model' => $model, 'message' => $exception->getMessage()]);
+
+                if ($isLastModel) {
+                    throw new AssistantUnavailableException('Layanan AI sedang tidak dapat dihubungi. Coba lagi nanti.');
+                }
+
+                continue;
+            }
+
+            if (! $isLastModel && in_array($response->status(), [429, 500, 503], true)) {
+                Log::warning('Nexa: model Gemini sibuk, memakai model cadangan.', ['model' => $model, 'status' => $response->status()]);
+
+                continue;
+            }
+
+            break;
         }
 
         if ($response->status() === 429) {
@@ -188,13 +212,13 @@ PROMPT;
         }
 
         if (in_array($response->status(), [400, 401, 403, 404], true)) {
-            Log::error('Matoa: permintaan ke Gemini ditolak.', ['status' => $response->status(), 'body' => $response->json('error.message')]);
+            Log::error('Nexa: permintaan ke Gemini ditolak.', ['status' => $response->status(), 'body' => $response->json('error.message')]);
 
             throw new AssistantUnavailableException('Layanan AI belum dikonfigurasi dengan benar (periksa GEMINI_API_KEY dan GEMINI_MODEL).');
         }
 
         if ($response->failed()) {
-            Log::warning('Matoa: permintaan ke Gemini gagal.', ['status' => $response->status(), 'body' => $response->json('error.message')]);
+            Log::warning('Nexa: permintaan ke Gemini gagal.', ['status' => $response->status(), 'body' => $response->json('error.message')]);
 
             throw new AssistantUnavailableException('Layanan AI sedang tidak dapat dihubungi. Coba lagi nanti.');
         }
@@ -202,7 +226,7 @@ PROMPT;
         $candidate = $response->json('candidates.0');
 
         if ($response->json('promptFeedback.blockReason') || in_array($candidate['finishReason'] ?? null, ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'], true)) {
-            throw new AssistantUnavailableException('Matoa tidak dapat menjawab pertanyaan ini. Silakan diskusikan langsung dengan guru BK.');
+            throw new AssistantUnavailableException('Nexa tidak dapat menjawab pertanyaan ini. Silakan diskusikan langsung dengan guru BK.');
         }
 
         return collect($candidate['content']['parts'] ?? [])
@@ -228,19 +252,19 @@ PROMPT;
                 betas: ['server-side-fallback-2026-07-01'],
             );
         } catch (AuthenticationException $exception) {
-            Log::error('Matoa: Anthropic API key ditolak.', ['message' => $exception->getMessage()]);
+            Log::error('Nexa: Anthropic API key ditolak.', ['message' => $exception->getMessage()]);
 
             throw new AssistantUnavailableException('Layanan AI belum dikonfigurasi dengan benar. Hubungi admin sekolah.');
         } catch (RateLimitException) {
             throw new AssistantUnavailableException('Layanan AI sedang sibuk. Coba lagi dalam satu menit.');
         } catch (APIStatusException|APIConnectionException $exception) {
-            Log::warning('Matoa: permintaan ke Claude gagal.', ['message' => $exception->getMessage()]);
+            Log::warning('Nexa: permintaan ke Claude gagal.', ['message' => $exception->getMessage()]);
 
             throw new AssistantUnavailableException('Layanan AI sedang tidak dapat dihubungi. Coba lagi nanti.');
         }
 
         if ($response->stopReason === 'refusal') {
-            throw new AssistantUnavailableException('Matoa tidak dapat menjawab pertanyaan ini. Silakan diskusikan langsung dengan guru BK.');
+            throw new AssistantUnavailableException('Nexa tidak dapat menjawab pertanyaan ini. Silakan diskusikan langsung dengan guru BK.');
         }
 
         $text = '';

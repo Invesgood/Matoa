@@ -1,4 +1,4 @@
-import { announce, canListen, listenErrorMessage, listenOnce, settings, speak, stopSpeaking } from './speech';
+import { announce, canListen, isTouchDevice, listenErrorMessage, listenOnce, settings, speak, stopSpeaking, vibrate } from './speech';
 
 /**
  * Career chat: sends questions with fetch, renders answers into an aria-live log, supports
@@ -19,8 +19,21 @@ export function initConsultation() {
     const errorBox = document.querySelector('[data-chat-error]');
     const template = document.getElementById('chat-message-template');
 
+    // Long histories scroll inside the chat box; open it at the latest message.
+    log.scrollTop = log.scrollHeight;
+
+    const hint = form.querySelector('[data-chat-hint]');
+    let statusTimer;
+
     const setStatus = (text) => {
+        window.clearTimeout(statusTimer);
         status.textContent = text;
+        hint?.classList.toggle('invisible', text !== '');
+
+        // Short confirmations fade back to the usual hint after a few seconds.
+        if (text === 'Jawaban diterima.') {
+            statusTimer = window.setTimeout(() => setStatus(''), 4000);
+        }
     };
 
     const showError = (text) => {
@@ -89,7 +102,7 @@ export function initConsultation() {
         input.value = '';
         sendButton.disabled = true;
         form.setAttribute('aria-busy', 'true');
-        setStatus('Matoa sedang menyiapkan jawaban...');
+        setStatus('Nexa sedang menyiapkan jawaban...');
         setTyping(true);
 
         try {
@@ -112,8 +125,9 @@ export function initConsultation() {
             appendMessage('assistant', { text: data.answer, html: data.html });
             setStatus('Jawaban diterima.');
 
-            if (settings.voiceMode) {
-                speak(`Matoa menjawab. ${data.answer}`);
+            // On phones the screen reader reads the new answer from the aria-live log.
+            if (settings.voiceMode && !isTouchDevice) {
+                speak(`Nexa menjawab. ${data.answer}`);
             }
         } catch (error) {
             setStatus('');
@@ -124,7 +138,8 @@ export function initConsultation() {
             setTyping(false);
             sendButton.disabled = false;
             form.removeAttribute('aria-busy');
-            input.focus();
+            // Back to the text box for the next question, without scrolling the page.
+            input.focus({ preventScroll: true });
         }
     };
 
@@ -139,7 +154,11 @@ export function initConsultation() {
 
         micButton.setAttribute('aria-pressed', 'true');
         setStatus('Mendengarkan... silakan ucapkan pertanyaanmu.');
-        announce('Mendengarkan. Silakan ucapkan pertanyaanmu.');
+        if (isTouchDevice) {
+            vibrate();
+        } else {
+            announce('Mendengarkan. Silakan ucapkan pertanyaanmu.');
+        }
 
         try {
             const heard = await listenOnce();
@@ -216,7 +235,7 @@ export function initConsultation() {
 }
 
 function speakIfVoiceMode(text) {
-    if (settings.voiceMode) {
+    if (settings.voiceMode && !isTouchDevice) {
         speak(text);
     }
 }

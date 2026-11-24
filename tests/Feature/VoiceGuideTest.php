@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Assessment;
+use App\Models\Referral;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -88,6 +89,38 @@ class VoiceGuideTest extends TestCase
             ->get('/dasbor')
             ->assertSee('Tekan 3 untuk penyusunan RPL')
             ->assertSee('data-voice-key="3"', false);
+    }
+
+    public function test_landing_page_offers_a_chat_demo_that_leads_guests_to_sign_up(): void
+    {
+        $this->get('/')
+            ->assertSee('data-demo-question', false)
+            ->assertSee('Mau tanya sendiri? Daftar gratis');
+    }
+
+    public function test_signed_in_pages_include_the_phone_speak_button(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/dasbor')
+            ->assertSee('data-voice-fab', false);
+
+        auth()->logout();
+
+        $this->get('/')->assertDontSee('data-voice-fab', false);
+    }
+
+    public function test_counselor_dashboard_counts_only_their_completed_referrals(): void
+    {
+        $counselor = User::factory()->counselor()->create();
+        Referral::factory()->count(2)->for($counselor, 'counselor')->create(['status' => 'selesai']);
+        Referral::factory()->for($counselor, 'counselor')->create(['status' => 'menunggu']);
+        Referral::factory()->create(['status' => 'selesai']);
+
+        $this->actingAs($counselor)
+            ->get('/dasbor')
+            ->assertSee('Rujukan selesai')
+            ->assertViewHas('completedCount', 2)
+            ->assertSee('2 rujukan sudah selesai');
     }
 
     public function test_assessment_pages_explain_how_to_start_and_hear_results(): void

@@ -3,6 +3,14 @@
 
     <x-page-header :eyebrow="$career->field" :title="$career->name" :description="$career->summary">
         <x-button :href="route('careers.compare', ['karier' => [$career->id]])" variant="soft" icon="columns">Bandingkan</x-button>
+        @if (auth()->user()->isCounselor())
+            <x-button :href="route('careers.edit', $career)" variant="secondary" icon="pencil">Sunting</x-button>
+            <form method="POST" action="{{ route('careers.destroy', $career) }}" onsubmit="return confirm(@js('Hapus jurusan '.$career->name.'? Siswa tidak akan bisa melihatnya lagi.'))">
+                @csrf
+                @method('DELETE')
+                <x-button variant="danger" icon="trash">Hapus</x-button>
+            </form>
+        @endif
     </x-page-header>
 
     <div class="grid gap-6 xl:grid-cols-[2fr_1fr]">
@@ -51,7 +59,7 @@
                 </ul>
                 @if (auth()->user()->isStudent())
                     <div class="mt-5 flex flex-col gap-2">
-                        <x-button :href="route('consultation.index')" variant="soft" icon="message">Tanya Matoa</x-button>
+                        <x-button :href="route('consultation.index')" variant="soft" icon="message">Tanya Nexa</x-button>
                         <x-button :href="route('referrals.create', ['sumber' => 'manual', 'topik' => 'Diskusi jurusan '.$career->name])" variant="secondary" icon="users">Diskusikan dengan guru BK</x-button>
                     </div>
                 @endif

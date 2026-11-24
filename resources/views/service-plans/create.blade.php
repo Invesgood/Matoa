@@ -8,6 +8,8 @@
             <form method="POST" action="{{ route('service-plans.store') }}" class="space-y-5"
                 onsubmit="const b = this.querySelector('[type=submit]'); b.disabled = true; b.lastChild.textContent = ' Sedang menyusun...'; document.getElementById('rpl-status').textContent = 'Sedang menyusun draf RPL, mohon tunggu sekitar satu menit.';">
                 @csrf
+                <x-field name="school_name" label="Satuan pendidikan (nama sekolah)" :value="$lastSchoolName" required placeholder="SMA Negeri 1 Bandung"
+                    hint="Diisi sekali, berikutnya terisi otomatis." />
                 <x-field name="topic" label="Topik layanan" required placeholder="Mengenal diri untuk memilih jurusan kuliah" />
                 <x-field type="select" name="service_type" label="Komponen layanan" required>
                     @foreach ($serviceTypes as $value => $label)
@@ -15,10 +17,10 @@
                     @endforeach
                 </x-field>
                 <div class="grid gap-5 sm:grid-cols-2">
-                    <x-field name="class_level" label="Fase/kelas" required placeholder="Fase F, kelas XII" />
+                    <x-field name="class_level" label="Kelas" required placeholder="XII" />
                     <x-field type="number" name="duration_minutes" label="Alokasi waktu (menit)" value="45" min="10" max="180" required />
                 </div>
-                <x-field name="method" label="Metode/teknik" required placeholder="Diskusi kelompok, eksplorasi Matoa" />
+                <x-field name="method" label="Metode/teknik" required placeholder="Diskusi kelompok, eksplorasi Nexa" />
                 <x-field type="textarea" name="notes" label="Catatan tambahan" rows="4"
                     hint="Opsional. Contoh: ada 2 siswa tunanetra di kelas, sekolah memiliki lab komputer." />
                 <div class="flex flex-wrap items-center gap-4 border-t border-line pt-5">

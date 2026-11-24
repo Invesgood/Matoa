@@ -34,7 +34,7 @@
         {{-- Letterhead, only on paper/PDF. --}}
         <div class="mb-6 hidden border-b-2 border-ink pb-4 text-center print:block">
             <p class="text-xl font-extrabold uppercase">Laporan Rekap Rujukan Layanan Bimbingan dan Konseling</p>
-            <p class="mt-1">Bidang Karier · Matoa</p>
+            <p class="mt-1">Bidang Karier · Nexa</p>
             <p class="mt-3 text-left">Guru BK: <strong>{{ auth()->user()->name }}</strong></p>
             <p class="text-left">Periode: <strong>{{ $periodLabel }}</strong></p>
         </div>

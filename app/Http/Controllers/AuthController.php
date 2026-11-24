@@ -61,7 +61,7 @@ class AuthController extends Controller
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
-        $request->session()->flash('status', 'Akun berhasil dibuat. Selamat datang di Matoa!');
+        $request->session()->flash('status', 'Akun berhasil dibuat. Selamat datang di Nexa!');
 
         return $this->signedIn($request, route('dashboard'));
     }

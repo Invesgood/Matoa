@@ -5,9 +5,13 @@
 
 @custom-variant high-contrast (&:where(.high-contrast, .high-contrast *));
 
+/* Short laptop screens (e.g. 1366x768 with browser bars, or display scaling): compact sidebar. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 760px));
+
 @theme inline {
-    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Lora', Georgia, 'Times New Roman', serif;
 
     --color-page: var(--page);
     --color-card: var(--card);
@@ -27,24 +31,28 @@
     --color-focus: var(--focus);
 }
 
-/* Matoa palette: leaf green and warm matoa-fruit orange. All text pairs meet WCAG AA (4.5:1). */
+/*
+ * Nexa palette: periwinkle #6463B1 (brand), cream #ECEED6 (page), sage #B0C59C (highlights).
+ * Sage is too light for text, so highlighted text uses a deep sage (--accent). All text pairs
+ * meet WCAG AA (4.5:1); small brand text sits on cards or soft surfaces, not on the cream page.
+ */
 :root {
-    --page: #f5f7f2;
+    --page: #eceed6;
     --card: #ffffff;
-    --ink: #17221d;
-    --muted: #52605a;
-    --line: #dfe5dc;
-    --brand: #1d6b47;
-    --brand-strong: #13492f;
+    --ink: #1f1e3a;
+    --muted: #575a4c;
+    --line: #d8dbbf;
+    --brand: #6463b1;
+    --brand-strong: #3f3e85;
     --brand-ink: #ffffff;
-    --brand-soft: #e5f1e8;
-    --accent: #a8480b;
-    --accent-soft: #fdeedd;
+    --brand-soft: #f0f0f9;
+    --accent: #3d5230;
+    --accent-soft: #b0c59c;
     --danger: #b42318;
     --danger-soft: #fdecea;
     --success: #067647;
     --success-soft: #e3f5ec;
-    --focus: #1d4ed8;
+    --focus: #b45309;
     color-scheme: light;
 }
 
@@ -80,13 +88,37 @@
 
 html {
     font-size: calc(100% * var(--font-scale, 1));
-    scroll-padding-top: 5rem;
+    --toolbar-h: 3rem;
+    /* Keep jumped-to headings clear of the sticky toolbar and top bar. */
+    scroll-padding-top: calc(var(--toolbar-h) + 5rem);
+}
+
+/* No rubber-band bounce past the end of the page on desktop trackpads (it shows an empty area
+   below the footer and drags the sticky sidebar along). Touch screens keep the default so
+   pull-to-refresh still works on phones. */
+@media (hover: hover) and (pointer: fine) {
+    html,
+    body {
+        overscroll-behavior-y: none;
+    }
 }
 
 body {
     background: var(--page);
     color: var(--ink);
     line-height: 1.6;
+}
+
+/* The landing page: header blends into the page, like a poster. */
+body.page-hero {
+    background: var(--page);
+}
+
+/* Elegant, soft academic look: page titles and display headings use Lora; body text uses Inter. */
+#main h1,
+.font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
 }
 
 button,
@@ -231,5 +263,72 @@ label:has(input) {
 
     body {
         background: #ffffff;
+    }
+
+    /* Ignore the on-screen text size setting on paper. */
+    html {
+        font-size: 100% !important;
+    }
+
+    #main {
+        max-width: none;
+        padding: 0;
+    }
+}
+
+/* RPL printout: an A4 school document in Times New Roman 12pt, black on white. */
+@page {
+    size: A4;
+    margin: 2cm 2cm 2cm 2.5cm;
+}
+
+@media print {
+    .rpl-document {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000000;
+    }
+
+    .rpl-document h1,
+    .rpl-document h2,
+    .rpl-document h3,
+    .rpl-document strong,
+    .rpl-document a {
+        color: #000000;
+    }
+
+    .rpl-document h1 {
+        font-size: 14pt;
+        text-align: center;
+    }
+
+    .rpl-document h2,
+    .rpl-document h3 {
+        font-size: 12pt;
+    }
+
+    /* Section titles, whether written as headings or as a bold line ("**1. Identitas**"). */
+    .rpl-document h1,
+    .rpl-document h2,
+    .rpl-document h3,
+    .rpl-document p:has(> strong:only-child) {
+        margin-top: 1.1em;
+        break-after: avoid;
+    }
+
+    .rpl-document li,
+    .rpl-document tr,
+    .rpl-signatures {
+        break-inside: avoid;
+    }
+
+    .rpl-document th {
+        background: #eeeeee;
+    }
+
+    .rpl-document th,
+    .rpl-document td {
+        border-color: #000000;
     }
 }

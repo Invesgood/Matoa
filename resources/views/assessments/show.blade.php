@@ -18,7 +18,7 @@
                 <ol class="mt-5 grid gap-3 sm:grid-cols-3">
                     @foreach (str_split($assessment->top_codes) as $code)
                         <li class="rounded-2xl border border-line bg-page p-4">
-                            <span class="grid size-11 place-items-center rounded-xl bg-accent text-xl font-extrabold text-white high-contrast:text-black" aria-hidden="true">{{ $code }}</span>
+                            <span class="grid size-11 place-items-center rounded-xl bg-accent-soft text-xl font-extrabold text-ink high-contrast:text-black" aria-hidden="true">{{ $code }}</span>
                             <h3 class="mt-3 font-bold"><span class="sr-only">Peringkat minat {{ $loop->iteration }}: </span>{{ $types[$code]['label'] }}</h3>
                             <p class="mt-1 text-sm text-muted">{{ $types[$code]['description'] }}</p>
                         </li>
@@ -74,7 +74,7 @@
             <x-card aria-labelledby="lanjut-heading">
                 <h2 id="lanjut-heading" class="text-xl font-bold">Langkah berikutnya</h2>
                 <div class="mt-4 flex flex-col gap-2">
-                    <x-button :href="route('consultation.index')" variant="soft" icon="message">Diskusikan dengan Matoa</x-button>
+                    <x-button :href="route('consultation.index')" variant="soft" icon="message">Diskusikan dengan Nexa</x-button>
                     <x-button :href="route('referrals.create', ['sumber' => 'asesmen', 'topik' => 'Membahas hasil asesmen minat '.$assessment->top_codes])" variant="secondary" icon="users">Bahas bersama guru BK</x-button>
                 </div>
             </x-card>

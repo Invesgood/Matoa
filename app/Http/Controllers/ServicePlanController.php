@@ -19,14 +19,19 @@ class ServicePlanController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('service-plans.create', ['serviceTypes' => ServicePlan::SERVICE_TYPES]);
+        return view('service-plans.create', [
+            'serviceTypes' => ServicePlan::SERVICE_TYPES,
+            // The school rarely changes, so prefill it from the guru's previous RPL.
+            'lastSchoolName' => $request->user()->servicePlans()->whereNotNull('school_name')->latest()->value('school_name'),
+        ]);
     }
 
     public function store(Request $request, CareerAssistant $assistant): RedirectResponse
     {
         $validated = $request->validate([
+            'school_name' => ['required', 'string', 'max:150'],
             'topic' => ['required', 'string', 'max:150'],
             'service_type' => ['required', Rule::in(array_keys(ServicePlan::SERVICE_TYPES))],
             'class_level' => ['required', 'string', 'max:50'],

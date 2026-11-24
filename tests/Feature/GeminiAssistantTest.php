@@ -21,6 +21,7 @@ class GeminiAssistantTest extends TestCase
             'services.ai.provider' => 'gemini',
             'services.gemini.key' => 'test-gemini-key',
             'services.gemini.model' => 'gemini-test-flash',
+            'services.gemini.fallback_model' => 'gemini-3.1-flash-lite',
         ]);
     }
 
@@ -50,7 +51,7 @@ class GeminiAssistantTest extends TestCase
         Http::assertSent(function (Request $request): bool {
             return $request->url() === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-test-flash:generateContent'
                 && $request->hasHeader('x-goog-api-key', 'test-gemini-key')
-                && str_contains($request['systemInstruction']['parts'][0]['text'], 'Kamu adalah Matoa')
+                && str_contains($request['systemInstruction']['parts'][0]['text'], 'Kamu adalah Nexa')
                 && array_column($request['contents'], 'role') === ['user', 'model', 'user']
                 && $request['contents'][2]['parts'][0]['text'] === 'Apa itu Psikologi?';
         });
@@ -83,7 +84,7 @@ class GeminiAssistantTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->postJson('/konsultasi', ['message' => 'Halo'])
             ->assertStatus(503)
-            ->assertJsonPath('message', 'Matoa tidak dapat menjawab pertanyaan ini. Silakan diskusikan langsung dengan guru BK.');
+            ->assertJsonPath('message', 'Nexa tidak dapat menjawab pertanyaan ini. Silakan diskusikan langsung dengan guru BK.');
     }
 
     public function test_missing_gemini_key_is_reported_without_calling_the_api(): void
@@ -99,7 +100,7 @@ class GeminiAssistantTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_a_busy_gemini_server_is_retried(): void
+    public function test_a_busy_main_model_falls_back_to_the_lighter_model(): void
     {
         Http::fakeSequence('generativelanguage.googleapis.com/*')
             ->push(['error' => ['message' => 'The model is overloaded.']], 503)
@@ -111,5 +112,6 @@ class GeminiAssistantTest extends TestCase
             ->assertJsonPath('answer', 'Halo!');
 
         Http::assertSentCount(2);
+        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/models/gemini-3.1-flash-lite:generateContent'));
     }
 }

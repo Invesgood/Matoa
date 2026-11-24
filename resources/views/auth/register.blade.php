@@ -1,7 +1,7 @@
 <x-layouts.app title="Daftar">
     <div class="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-line bg-card shadow-md lg:grid-cols-2">
         <div class="hidden flex-col justify-between bg-brand-strong p-10 text-white lg:flex" data-no-read>
-            <x-logo class="[&_.fill-brand]:fill-white/15" />
+            <x-logo light />
             <ul class="space-y-4">
                 @foreach (['Kenali minatmu lewat asesmen singkat', 'Tanya jurusan dan karier kapan saja', 'Bisa dipakai dengan suara'] as $point)
                     <li class="flex items-center gap-3 font-semibold">
@@ -15,11 +15,11 @@
             <h1 class="text-3xl font-extrabold tracking-tight">Daftar akun siswa</h1>
             <p class="mt-2 text-muted">Hanya butuh satu menit.</p>
             <div class="mt-6"><x-error-summary /></div>
-            <form method="POST" action="{{ route('register') }}" class="space-y-5">
+            <form method="POST" action="{{ route('register') }}" class="space-y-5" data-plain-sign-in>
                 @csrf
-                <x-field name="name" label="Nama" autocomplete="name" required autofocus />
-                <x-field name="class_name" label="Kelas" hint="Contoh: XII IPA 2" />
-                <x-field name="email" label="Email" type="email" autocomplete="email" required />
+                <x-field name="name" label="Nama" autocomplete="name" dictate="name" required autofocus />
+                <x-field name="class_name" label="Kelas" hint="Contoh: XII IPA 2" dictate="class" />
+                <x-field name="email" label="Email" type="email" autocomplete="email" dictate="email" hint="Bisa diucapkan, misalnya: rani at gmail titik com." required />
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-field name="password" label="Kata sandi" type="password" autocomplete="new-password" hint="Minimal 8 karakter." required />
                     <x-field name="password_confirmation" label="Ulangi kata sandi" type="password" autocomplete="new-password" hint="Ketik ulang yang sama." required />

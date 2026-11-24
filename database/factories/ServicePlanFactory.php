@@ -20,6 +20,7 @@ class ServicePlanFactory extends Factory
     {
         return [
             'user_id' => User::factory()->counselor(),
+            'school_name' => 'SMA Negeri 1 Bandung',
             'topic' => 'Mengenal jurusan kuliah',
             'service_type' => 'informasi',
             'class_level' => 'XII',

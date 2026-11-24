@@ -26,6 +26,24 @@ class AuthenticationTest extends TestCase
         $this->assertSame(User::ROLE_STUDENT, User::firstWhere('email', 'rani@example.com')->role);
     }
 
+    public function test_landing_page_is_for_guests_and_signed_in_users_go_to_their_dashboard(): void
+    {
+        $this->get('/')->assertOk();
+
+        $this->actingAs(User::factory()->create())
+            ->get('/')
+            ->assertRedirect(route('dashboard'));
+    }
+
+    public function test_password_fields_have_a_show_password_button(): void
+    {
+        $this->get('/masuk')->assertSee('data-password-toggle="field-password"', false);
+
+        $this->get('/daftar')
+            ->assertSee('data-password-toggle="field-password"', false)
+            ->assertSee('data-password-toggle="field-password_confirmation"', false);
+    }
+
     public function test_users_can_log_in_with_valid_credentials(): void
     {
         $user = User::factory()->create();

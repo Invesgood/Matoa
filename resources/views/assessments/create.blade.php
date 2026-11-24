@@ -1,7 +1,7 @@
 <x-layouts.app title="Mulai Asesmen">
     <p class="sr-only" data-voice-guide data-no-read>
         Halaman asesmen minat, berisi 30 pernyataan singkat. Tidak ada jawaban benar atau salah.
-        Tekan Enter untuk mulai mengisi dengan suara. Matoa akan membacakan setiap pernyataan, lalu kamu menjawab dengan mengucapkan tidak, agak, atau sangat.
+        Tekan Enter untuk mulai mengisi dengan suara. Nexa akan membacakan setiap pernyataan, lalu kamu menjawab dengan mengucapkan tidak, agak, atau sangat.
         Tekan Ctrl untuk mengulang panduan ini, atau 0 untuk kembali ke dasbor.
     </p>
 
@@ -18,7 +18,7 @@
                 <span data-assessment-progress aria-live="polite">0 dari {{ count($questions) }} pernyataan terjawab</span>
                 <span class="text-muted">{{ count($questions) }} pernyataan</span>
             </div>
-            <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-soft" aria-hidden="true">
+            <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
                 <div data-assessment-progress-bar class="h-full w-0 rounded-full bg-brand transition-[width] duration-300"></div>
             </div>
         </div>
@@ -29,7 +29,7 @@
                 <div class="min-w-0 flex-1">
                     <h2 id="suara-heading" class="text-lg font-bold">Isi dengan suara</h2>
                     <p class="mt-1">
-                        Matoa akan membacakan setiap pernyataan. Jawab dengan mengucapkan <strong>"tidak"</strong>, <strong>"agak"</strong>, atau <strong>"sangat"</strong>.
+                        Nexa akan membacakan setiap pernyataan. Jawab dengan mengucapkan <strong>"tidak"</strong>, <strong>"agak"</strong>, atau <strong>"sangat"</strong>.
                         Ucapkan "lewati" untuk melompati, "ulangi" untuk mendengar lagi, atau "berhenti" untuk keluar.
                     </p>
                     <div class="mt-4 flex flex-wrap items-center gap-3" data-no-read>

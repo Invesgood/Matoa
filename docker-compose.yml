@@ -1,0 +1,18 @@
+# Production: Nexa in Docker, MariaDB/MySQL running on the host as a systemd service.
+#   docker compose up -d --build
+# Settings and secrets come from .env next to this file (not from the image).
+services:
+  nexa:
+    build: .
+    image: nexa:latest
+    ports:
+      - "80:80"
+    env_file: .env
+    environment:
+      LOG_CHANNEL: stderr
+      # Set to "true" to apply new migrations automatically on start.
+      RUN_MIGRATIONS: "false"
+    extra_hosts:
+      # Lets the container reach the database on the host: DB_HOST=host.docker.internal
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

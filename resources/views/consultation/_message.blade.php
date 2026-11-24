@@ -13,7 +13,7 @@
         @if ($isUser)
             {{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}
         @else
-            <x-icon name="sparkles" class="size-4" />
+            <x-icon name="nexa-ai" class="size-5" />
         @endif
     </span>
     <div data-message-bubble @class([
@@ -21,7 +21,7 @@
         'rounded-tr-md bg-brand text-brand-ink' => $isUser,
         'rounded-tl-md border border-line bg-card' => ! $isUser,
     ])>
-        <h2 data-message-author class="sr-only">{{ $isUser ? 'Kamu' : 'Matoa' }}</h2>
+        <h2 data-message-author class="sr-only">{{ $isUser ? 'Kamu' : 'Nexa' }}</h2>
         <div data-message-body class="prose-matoa">
             @if ($message && ! $isUser)
                 {!! Str::markdown($message->content, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}

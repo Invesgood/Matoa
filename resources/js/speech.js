@@ -26,6 +26,17 @@ export function saveSettings() {
 
 export const canSpeak = 'speechSynthesis' in window;
 
+/**
+ * Phones and tablets. Blind visitors there use TalkBack or VoiceOver, so Nexa does not speak on
+ * its own (two voices at once) and relies on buttons and aria-live text instead of number keys.
+ */
+export const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+
+/** A short vibration as a "listening now" cue on phones, where a spoken cue would be heard by the microphone. */
+export function vibrate() {
+    window.navigator.vibrate?.(60);
+}
+
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 
 export const canListen = Boolean(Recognition);
@@ -142,6 +153,13 @@ export function listenOnce() {
             return;
         }
 
+        // Browsers only allow the microphone on HTTPS or localhost, e.g. not on http://192.168.x.x.
+        if (!window.isSecureContext) {
+            reject(new Error('insecure'));
+
+            return;
+        }
+
         stopSpeaking();
 
         const recognition = new Recognition();
@@ -157,7 +175,11 @@ export function listenOnce() {
         recognition.onerror = (event) => reject(new Error(event.error));
         recognition.onend = () => resolve(heard.trim().toLowerCase());
 
-        recognition.start();
+        try {
+            recognition.start();
+        } catch {
+            reject(new Error('busy'));
+        }
     });
 }
 
@@ -169,10 +191,17 @@ export function listenOnce() {
 export function listenErrorMessage(error) {
     switch (error.message) {
         case 'unsupported':
-            return 'Browser ini belum mendukung pengenalan suara. Gunakan Google Chrome atau Microsoft Edge terbaru.';
+            return 'Browser ini belum mendukung pengenalan suara. Di HP, buka Nexa langsung di Google Chrome (Android) atau Safari (iPhone), bukan dari dalam WhatsApp atau Instagram.';
+        case 'insecure':
+            return 'Mikrofon hanya bisa dipakai lewat alamat https. Buka Nexa lewat tautan https (misalnya tautan ngrok), bukan alamat http://192.168...';
         case 'not-allowed':
+            return 'Izin mikrofon ditolak. Ketuk ikon gembok di samping alamat situs, izinkan Mikrofon, lalu muat ulang halaman.';
         case 'service-not-allowed':
-            return 'Izin mikrofon ditolak. Izinkan akses mikrofon untuk situs ini di pengaturan browser.';
+            return 'Pengenalan suara dimatikan di perangkat ini. Di iPhone, nyalakan Siri dan Dikte di Pengaturan, lalu coba lagi.';
+        case 'audio-capture':
+            return 'Mikrofon tidak ditemukan atau sedang dipakai aplikasi lain. Tutup aplikasi lain yang memakai mikrofon, lalu coba lagi.';
+        case 'busy':
+            return 'Mikrofon masih mendengarkan. Tunggu sebentar, lalu coba lagi.';
         case 'no-speech':
             return 'Suara tidak terdengar. Coba lagi dan bicara setelah bunyi atau pesan mendengarkan.';
         case 'network':

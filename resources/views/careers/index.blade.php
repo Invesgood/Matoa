@@ -2,6 +2,9 @@
     <x-page-header eyebrow="Informasi karier" title="Jelajahi jurusan dan karier"
         description="Setiap informasi mencantumkan sumber dan tanggal pembaruan. Data seperti biaya, daya tampung, dan jalur masuk selalu cek ulang ke situs resmi kampus." readTarget="#daftar-jurusan">
         <x-button :href="route('careers.compare')" variant="soft" icon="columns">Bandingkan jurusan</x-button>
+        @if (auth()->user()->isCounselor())
+            <x-button :href="route('careers.create')" icon="plus">Tambah jurusan</x-button>
+        @endif
     </x-page-header>
 
     <form method="GET" action="{{ route('careers.index') }}" role="search" aria-label="Cari jurusan"
@@ -19,7 +22,7 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p class="font-semibold" role="status">{{ $careers->count() }} jurusan ditemukan <span class="font-normal text-muted">· diurutkan menurut abjad</span></p>
         @if (($filters['q'] ?? null) || ($filters['rumpun'] ?? null))
-            <a href="{{ route('careers.index') }}" class="inline-flex items-center gap-1 text-sm font-bold text-brand underline underline-offset-4"><x-icon name="x" class="size-4" /> Hapus filter</a>
+            <a href="{{ route('careers.index') }}" class="inline-flex items-center gap-1 text-sm font-bold text-brand-strong underline underline-offset-4"><x-icon name="x" class="size-4" /> Hapus filter</a>
         @endif
     </div>
 

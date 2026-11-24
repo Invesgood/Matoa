@@ -10,13 +10,13 @@
 <x-layouts.app title="Konsultasi AI">
     <p class="sr-only" data-voice-guide data-no-read>
         Halaman konsultasi AI. Kursor sudah berada di kotak pertanyaan.
-        Ketikkan pertanyaanmu tentang jurusan atau karier, lalu tekan Enter. Jawaban Matoa akan dibacakan.
+        Ketikkan pertanyaanmu tentang jurusan atau karier, lalu tekan Enter. Jawaban Nexa akan dibacakan.
         Untuk bertanya dengan suara, tekan Alt Shift V lalu ucapkan tanya, diikuti pertanyaanmu.
         Tekan Ctrl kapan saja untuk mengulang panduan ini. Untuk kembali ke dasbor, tekan Tab sampai keluar dari kotak pertanyaan, lalu tekan 0.
     </p>
 
-    <x-page-header eyebrow="Konsultasi AI" title="Ngobrol soal karier dengan Matoa"
-        description="Ketik atau ucapkan pertanyaanmu. Matoa memberi gambaran dan alternatif, bukan keputusan. Untuk hal pribadi atau keputusan penting, hubungi guru BK."
+    <x-page-header eyebrow="Konsultasi AI" title="Ngobrol soal karier dengan Nexa"
+        description="Ketik atau ucapkan pertanyaanmu. Nexa memberi gambaran dan alternatif, bukan keputusan. Untuk hal pribadi atau keputusan penting, hubungi guru BK."
         readTarget="#percakapan">
         @if ($messages->isNotEmpty())
             <form method="POST" action="{{ route('consultation.destroy') }}" onsubmit="return confirm('Hapus seluruh riwayat percakapan?')">
@@ -30,15 +30,15 @@
     <div class="grid gap-6 xl:grid-cols-[1fr_18rem]">
         <div class="flex min-h-[70vh] flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-sm">
             <div class="flex items-center gap-3 border-b border-line px-5 py-4" data-no-read>
-                <span class="grid size-11 place-items-center rounded-full bg-brand text-brand-ink" aria-hidden="true"><x-icon name="sparkles" /></span>
+                <span class="grid size-11 place-items-center rounded-full bg-brand text-brand-ink" aria-hidden="true"><x-icon name="nexa-ai" class="size-7" /></span>
                 <div>
-                    <p class="font-bold">Matoa</p>
+                    <p class="font-bold">Nexa</p>
                     <p class="text-sm text-muted">Asisten informasi karier · jawaban bisa dibacakan</p>
                 </div>
             </div>
 
-            <section id="percakapan" aria-label="Percakapan dengan Matoa" role="log" aria-live="polite" aria-relevant="additions"
-                data-chat-log tabindex="0" class="flex flex-1 flex-col gap-5 overflow-y-auto bg-page/60 p-5 sm:max-h-[60vh]">
+            <section id="percakapan" aria-label="Percakapan dengan Nexa" role="log" aria-live="polite" aria-relevant="additions"
+                data-chat-log tabindex="0" class="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain bg-page/60 p-5 max-h-[55dvh] sm:max-h-[60vh]">
                 @forelse ($messages as $message)
                     @include('consultation._message', ['message' => $message])
                 @empty
@@ -61,7 +61,7 @@
                     <span class="typing-dot size-2 rounded-full bg-brand"></span>
                     <span class="typing-dot size-2 rounded-full bg-brand"></span>
                 </span>
-                Matoa sedang menyiapkan jawaban...
+                Nexa sedang menyiapkan jawaban...
             </div>
 
             <form method="POST" action="{{ route('consultation.store') }}" data-chat-form data-user-initial="{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}" class="border-t border-line bg-card p-4" data-no-read>
@@ -79,9 +79,11 @@
                         <x-icon name="send" class="size-5" /><span class="sr-only">Kirim</span>
                     </button>
                 </div>
-                <div class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-muted">
-                    <p id="chat-hint">Enter untuk mengirim · Shift + Enter untuk baris baru · tombol mikrofon untuk bicara</p>
-                    <p data-chat-status role="status" class="font-semibold text-brand"></p>
+                {{-- The status ("Mendengarkan...", "Jawaban diterima.") takes the hint's place instead of
+                     adding a new line, so the page does not grow or jump after each answer. --}}
+                <div class="mt-2 grid text-sm text-muted">
+                    <p id="chat-hint" data-chat-hint class="col-start-1 row-start-1">Enter untuk mengirim · Shift + Enter untuk baris baru · tombol mikrofon untuk bicara</p>
+                    <p data-chat-status role="status" class="col-start-1 row-start-1 font-semibold text-brand"></p>
                 </div>
             </form>
         </div>
@@ -106,7 +108,7 @@
                 <a href="{{ route('referrals.create', ['sumber' => 'konsultasi', 'topik' => 'Tindak lanjut konsultasi AI']) }}"
                     class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 font-bold text-brand-strong hover:bg-brand-soft">Ajukan rujukan <x-icon name="arrow-right" class="size-4" /></a>
             </div>
-            <div class="rounded-2xl border border-line bg-card p-5 text-sm">
+            <div class="rounded-2xl border border-line bg-card p-5 text-sm pointer-coarse:hidden">
                 <p class="flex items-center gap-2 font-bold"><x-icon name="keyboard" class="text-brand" /> Perintah suara</p>
                 <p class="mt-2 text-muted">Tekan Alt+Shift+V lalu ucapkan "tanya ..." diikuti pertanyaanmu, atau "ulangi jawaban terakhir".</p>
             </div>
