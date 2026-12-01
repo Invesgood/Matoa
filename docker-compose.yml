@@ -15,4 +15,13 @@ services:
     extra_hosts:
       # Lets the container reach the database on the host: DB_HOST=host.docker.internal
       - "host.docker.internal:host-gateway"
+    networks:
+      - nexa
     restart: unless-stopped
+
+networks:
+  # Fixed address range, so the database user can be limited to it: 'nexa'@'172.30.0.%'
+  nexa:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
